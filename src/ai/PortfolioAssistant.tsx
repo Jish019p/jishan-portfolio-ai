@@ -44,7 +44,7 @@ const PUBLIC_PROFILE = {
   phone: '+91 6264697646',
   github: 'https://github.com/Jish019p',
   linkedin: 'https://linkedin.com/in/jishan-ansari-74363a280',
-  resume: `${import.meta.env.BASE_URL}Jishan-Ansari-Resume.pdf`,
+  resume: 'https://raw.githubusercontent.com/Jish019p/portfolio/main/public/images/jishan%27s%20resume.pdf',
 };
 
 const fallbackKnowledge: Knowledge = {
@@ -873,6 +873,49 @@ export default function PortfolioAssistant() {
     });
   }, [messages, sending]);
 
+  async function clearAssistantData() {
+    if (requestLockRef.current) return;
+
+    setSending(true);
+    setProgress('Unloading the model and clearing its downloaded cache…');
+
+    try {
+      if (engineRef.current) {
+        await engineRef.current.unload();
+        engineRef.current = null;
+      }
+
+      enginePromiseRef.current = null;
+
+      const { deleteModelAllInfoInCache } = await import(
+        '@mlc-ai/web-llm'
+      );
+      await deleteModelAllInfoInCache(MODEL_ID);
+
+      setMessages([
+        {
+          role: 'assistant',
+          content:
+            "AI cache cleared and conversation reset. The model will download again the next time you ask an AI-generated question.",
+        },
+      ]);
+      setModelStatus('idle');
+      setProgress('Downloaded AI model cache removed from this browser.');
+    } catch (error) {
+      const reason =
+        error instanceof Error ? error.message : 'Unknown cache error';
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'assistant',
+          content: `Could not completely clear the AI cache: ${reason}. You can still clear this site's stored data from your browser settings.`,
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  }
+
   async function loadModel() {
     if (engineRef.current) {
       return engineRef.current;
@@ -1088,12 +1131,23 @@ export default function PortfolioAssistant() {
               </small>
             </div>
 
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close assistant"
-            >
-              ×
-            </button>
+            <div className="portfolio-ai-header-actions">
+              <button
+                className="portfolio-ai-reset"
+                onClick={clearAssistantData}
+                disabled={sending}
+                aria-label="Clear conversation and downloaded AI model cache"
+                title="Clear chat and downloaded AI model cache"
+              >
+                ↻
+              </button>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close assistant"
+              >
+                ×
+              </button>
+            </div>
           </header>
 
           <div className="portfolio-ai-status">
