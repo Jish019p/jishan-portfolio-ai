@@ -817,6 +817,7 @@ export default function PortfolioAssistant() {
   ]);
 
   const [input, setInput] = useState('');
+  const [responseLanguage, setResponseLanguage] = useState<'en' | 'hi'>('en');
 
   const [modelStatus, setModelStatus] = useState<
     'idle' | 'loading' | 'ready' | 'unsupported' | 'error'
@@ -1040,10 +1041,26 @@ export default function PortfolioAssistant() {
       );
 
       if (directAnswer) {
-        setMessages((current) => [
-          ...current,
-          directAnswer,
-        ]);
+        if (responseLanguage === 'en') {
+          setMessages((current) => [...current, directAnswer]);
+          return;
+        }
+        setProgress('हिंदी में जवाब तैयार कर रहा हूँ…');
+        const translated = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemPrompt: 'Translate the supplied portfolio answer into clear, natural Hindi written in Devanagari. Preserve all facts, names, technical terms, URLs and meaning. Return only the Hindi translation.',
+            messages: [{ role: 'user', content: directAnswer.content }],
+          }),
+        });
+        const translatedPayload = await translated.json().catch(() => ({}));
+        if (!translated.ok) throw new Error(translatedPayload.error || 'Hindi translation failed.');
+        setMessages((current) => [...current, {
+          role: 'assistant',
+          content: translatedPayload.answer || directAnswer.content,
+          actions: directAnswer.actions,
+        }]);
         return;
       }
 
@@ -1070,10 +1087,12 @@ export default function PortfolioAssistant() {
       );
 
       // Build the same grounded prompt for both local and cloud inference.
-      const systemPrompt = buildSystemPrompt(
-        retrievedDocuments,
-        knowledge
-      );
+      const systemPrompt = [
+        buildSystemPrompt(retrievedDocuments, knowledge),
+        responseLanguage === 'hi'
+          ? 'LANGUAGE REQUIREMENT: Reply only in natural, easy-to-understand Hindi using Devanagari script. Keep names, project names, URLs, code, and technical terms such as FastAPI, PostgreSQL, OpenSearch, AD1 and E01 in English. Do not translate code or URLs.'
+          : 'LANGUAGE REQUIREMENT: Reply in clear, natural English.'
+      ].join('\\n\\n');
 
       const chatMessages = buildBoundedChatMessages(
         systemPrompt,
@@ -1175,6 +1194,10 @@ export default function PortfolioAssistant() {
             </div>
 
             <div className="portfolio-ai-header-actions">
+              <div className="portfolio-ai-language" role="group" aria-label="Assistant response language">
+                <button type="button" className={responseLanguage === 'en' ? 'active' : ''} aria-pressed={responseLanguage === 'en'} onClick={() => setResponseLanguage('en')}>EN</button>
+                <button type="button" className={responseLanguage === 'hi' ? 'active' : ''} aria-pressed={responseLanguage === 'hi'} onClick={() => setResponseLanguage('hi')}>हिन्दी</button>
+              </div>
               <button
                 className="portfolio-ai-reset"
                 onClick={clearAssistantData}
@@ -1339,7 +1362,7 @@ export default function PortfolioAssistant() {
               onChange={(event) =>
                 setInput(event.target.value)
               }
-              placeholder="Ask about Jishan's work…"
+              placeholder={responseLanguage === 'hi' ? 'Jishan के काम के बारे में पूछें…' : "Ask about Jishan's work…"}
               aria-label="Ask the portfolio assistant"
             />
 
@@ -1347,7 +1370,7 @@ export default function PortfolioAssistant() {
               type="submit"
               disabled={!input.trim() || sending}
             >
-              Send
+              {responseLanguage === 'hi' ? 'भेजें' : 'Send'}
             </button>
           </form>
 
