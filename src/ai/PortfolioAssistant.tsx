@@ -876,6 +876,7 @@ export default function PortfolioAssistant() {
   async function clearAssistantData() {
     if (requestLockRef.current) return;
 
+    requestLockRef.current = true;
     setSending(true);
     setProgress('Unloading the model and clearing its downloaded cache…');
 
@@ -912,6 +913,7 @@ export default function PortfolioAssistant() {
         },
       ]);
     } finally {
+      requestLockRef.current = false;
       setSending(false);
     }
   }
