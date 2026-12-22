@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import './PortfolioAssistant.css';
+import "./ai/PortfolioAssistant.css";
 
 type Action = {
   label: string;
