@@ -1,11 +1,16 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T12:28:18.429140+00:00",
+  "generated_at": "2026-12-22T12:40:35.977027+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
     "location": "Indore, Madhya Pradesh, India",
     "headline": "Backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing, search infrastructure and AI workflows.",
+    "contact": {
+      "email": "099jishanbusiness@gmail.com",
+      "github": "https://github.com/Jish019p",
+      "resume_path": "/Jishan-Ansari-Resume.pdf"
+    },
     "education": {
       "degree": "Bachelor of Technology in Computer Science and Information Technology",
       "graduation_year": 2026,
@@ -205,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-22T11:58:50Z",
+      "updated_at": "2026-12-22T12:40:16Z",
       "topics": [],
       "stars": 0
     },
@@ -330,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
+      "message": "minor bug",
+      "date": "2026-12-22T12:40:08Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/082a7b156c228628a6e957b05b6f904dc4e8935e"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
+      "message": "compatibility for phone and Hard drive laptops with vram",
+      "date": "2026-12-22T12:38:12Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/5e638412b3be16c6ff079e931756a9a60dd0b983"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
       "message": "hallucinations fix",
       "date": "2026-12-22T11:58:09Z",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/953a2e745449fa702b745643b0d95f028f8ea5d8"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Improve mobile layout, contact links and AI loading",
-      "date": "2026-12-22T11:28:41Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/4f9d2276ded5a020a07f8f691276f1876aad87d4"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Initial AI portfolio deployment",
-      "date": "2026-12-22T10:23:21Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/d816d0fec60bde70c392a4cd5247fec5f7accfc6"
     },
     {
       "repo": "portfolio",
@@ -520,9 +525,11 @@
     "inference": "WebLLM runs a pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model directly in the visitor's browser.",
     "hardware": "Browser-side inference uses WebGPU on compatible devices.",
     "knowledge_source": "portfolio-knowledge.json contains curated profile, project, skills and engineering information.",
-    "retrieval": "A lightweight lexical retrieval layer selects relevant knowledge documents for each question.",
+    "retrieval": "A lightweight lexical retrieval layer selects up to six relevant knowledge documents for each question. Retrieval is supplementary and does not replace the complete knowledge source.",
+    "knowledge_access": "The complete portfolio-knowledge.json is included in the system prompt. Relevant retrieved documents are also included as supplementary context.",
     "conversation": "Recent conversation messages are included to support follow-up questions.",
-    "hosting": "The portfolio is statically hosted on GitHub Pages. No dedicated backend server or paid LLM API is required for assistant inference.",
+    "hosting": "The portfolio frontend is deployed as a static Vite application on Vercel. The assistant runs inference in the visitor's browser using WebLLM and WebGPU; no dedicated LLM backend is required for local inference.",
+    "direct_actions": "Resume, email and GitHub actions are handled as direct links and do not require WebGPU or model initialization.",
     "model_training": "The pretrained model is integrated into the application; it was not trained from scratch by Jishan."
   },
   "data_scope": "Curated portfolio profile and engineering context plus public GitHub profile, public repositories and recent public commit activity.",
@@ -533,6 +540,10 @@
     "For qualification questions, include the B.Tech CS and IT degree, 2026 graduation, CGPA 7.9 and listed Coursera Django REST Framework certificate.",
     "For AD1 and E01 questions, explain the ingestion, worker, parser and indexing work using the documented details.",
     "Do not invent employer names, exact employment dates, salary, production users, deployments or unlisted achievements.",
-    "If a fact is not in this knowledge, say what is known and identify the missing detail rather than giving a generic no-information response."
+    "If a fact is not in this knowledge, say what is known and identify the missing detail rather than giving a generic no-information response.",
+    "For general programming and technical questions, answer using general technical knowledge even if portfolio retrieval finds no matching document.",
+    "Clearly distinguish general technical explanations from claims about Jishan personally.",
+    "Resume, email and GitHub direct actions should work without loading the WebLLM model.",
+    "Do not invent school boards, school years, phone numbers, employers or unlisted personal details."
   ]
 }
