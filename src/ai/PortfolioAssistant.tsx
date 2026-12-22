@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CreateMLCEngine } from '@mlc-ai/web-llm';
 import './PortfolioAssistant.css';
 
 type Message = {
@@ -8,6 +9,8 @@ type Message = {
 };
 
 type Knowledge = {
+  schema_version?: number;
+  generated_at?: string | null;
   profile?: Record<string, any>;
   current_work?: Record<string, any>;
   major_projects?: Array<Record<string, any>>;
@@ -19,6 +22,7 @@ type Knowledge = {
   answering_rules?: string[];
   data_scope?: string;
   interpretation_rule?: string;
+  note?: string;
   [key: string]: any;
 };
 
@@ -29,12 +33,6 @@ type KnowledgeDocument = {
 };
 
 const MODEL_ID = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
-
-const INITIAL_MESSAGE: Message = {
-  role: 'assistant',
-  content:
-    "Hi! I'm Jishan's portfolio AI. Ask me about his projects, engineering experience, technologies or recent public GitHub activity.",
-};
 
 const fallbackKnowledge: Knowledge = {
   profile: {
@@ -50,11 +48,18 @@ const fallbackKnowledge: Knowledge = {
       institution: 'Chameli Devi Group of Institutions (CDGI), Indore',
       cgpa: '7.9',
     },
+    qualifications_and_experience: {
+      certifications: ['Coursera certificate in Django REST Framework'],
+      experience_summary:
+        'Approximately six months of MERN-stack development, two paid internships and two live MERN projects. These are profile-reported details.',
+      community:
+        'Organized two hackathons; portfolio also lists four events and two or more workshops with Echelon Dev Society, CDGI (2025–2026).',
+    },
   },
 
   current_work: {
     summary:
-      "Jishan's documented recent engineering focus is digital-forensics backend and data infrastructure.",
+      'Jishan’s documented recent engineering focus is digital-forensics backend and data infrastructure.',
     areas: [
       {
         name: 'Forensic evidence ingestion',
@@ -118,12 +123,31 @@ const fallbackKnowledge: Knowledge = {
       summary:
         'AD1 evidence ingestion support, including an AD1 reader, worker pipeline, parser registry, normalizer and upload-service integration for AD1/AD2 segments.',
       known_stack: ['Python', 'FastAPI', 'RabbitMQ', 'OpenSearch', 'Docker'],
+      documented_details: [
+        'AD1 parser and normalizer workflow',
+        'ArtifactSpec registry approach',
+        'Android parser integrations',
+        'Upload endpoint POST /api/case-man/v1/upload-ad1',
+        'Queue-based processing',
+      ],
     },
     {
       name: 'E01 forensic integration',
       summary:
         'E01 evidence upload and processing support, including segment validation, worker consumption and parser integration.',
       known_stack: ['Python', 'FastAPI', 'RabbitMQ', 'OpenSearch', 'Docker'],
+      documented_details: [
+        'E01 upload support in resource management',
+        'E01 worker and parser modules',
+        'Native and Android-oriented parser wrappers',
+        'Queue-based processing',
+      ],
+    },
+    {
+      name: 'BlackHole — Threat Neutralization Platform',
+      summary:
+        'A cybersecurity project focused on phishing, malicious URLs and anomaly analysis.',
+      known_stack: ['Python', 'React', 'Node.js', 'MongoDB', 'Gemini API'],
     },
   ],
 
@@ -175,21 +199,30 @@ const fallbackKnowledge: Knowledge = {
     ],
   },
 
+  engineering_highlights: {
+    documented_performance_benchmark:
+      'A historical three-node OpenSearch benchmark indexed 1,024,000 documents at approximately 15,043 documents/second, with zero failed documents and zero HTTP 429 rejections. This is a historical test result, not a current production guarantee.',
+  },
+
   answering_rules: [
     'Only state personal facts supported by the supplied knowledge.',
-    'Do not invent challenges, responsibilities, achievements or project features.',
-    'A technology listed under technical skills does not prove that it was used in a particular project.',
+    'Do not invent challenges, responsibilities, achievements, employers or project features.',
+    'A technology listed under technical skills does not prove it was used in a particular project.',
+    'Do not infer which project was more complex or difficult unless the knowledge explicitly says so.',
     'Do not treat public commits as proof of completed or deployed work.',
   ],
+
+  note:
+    'Fallback knowledge. The full portfolio-knowledge.json file should be used whenever available.',
 };
 
 const STOP_WORDS = new Set([
-  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'to', 'of',
-  'in', 'on', 'for', 'and', 'or', 'with', 'his', 'her',
-  'he', 'she', 'it', 'this', 'that', 'what', 'how', 'why',
-  'when', 'where', 'who', 'does', 'did', 'do', 'has', 'have',
-  'had', 'can', 'could', 'would', 'should', 'about', 'tell',
-  'me', 'explain', 'please', 'jishan', 'him', 'they',
+  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'to', 'of', 'in',
+  'on', 'for', 'and', 'or', 'with', 'his', 'her', 'he', 'she',
+  'it', 'this', 'that', 'what', 'how', 'why', 'when', 'where',
+  'who', 'does', 'did', 'do', 'has', 'have', 'had', 'can',
+  'could', 'would', 'should', 'about', 'tell', 'me', 'explain',
+  'please', 'jishan', 'him', 'their', 'they',
 ]);
 
 function tokenize(value: string): string[] {
@@ -200,7 +233,10 @@ function tokenize(value: string): string[] {
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
 }
 
-function flattenKnowledge(value: unknown, prefix = ''): string[] {
+function flattenKnowledge(
+  value: unknown,
+  prefix = ''
+): string[] {
   if (value === null || value === undefined) return [];
 
   if (typeof value === 'string' || typeof value === 'number') {
@@ -271,23 +307,9 @@ function retrieveKnowledge(
 
   if (!queryTokens.length) return [];
 
-  const exactTerms = [
-    'ad1',
-    'ad2',
-    'e01',
-    'ufdr',
-    'rabbitmq',
-    'opensearch',
-    'pandas',
-    'fastapi',
-    'osint',
-    'das',
-    'webgpu',
-    'webllm',
-  ];
-
   const scored = documents.map((document) => {
     let score = 0;
+
     const titleTokens = tokenize(document.title);
     const contentTokens = new Set(document.keywords);
 
@@ -298,6 +320,21 @@ function retrieveKnowledge(
 
     const lowerQuestion = question.toLowerCase();
     const lowerContent = document.content.toLowerCase();
+
+    const exactTerms = [
+      'ad1',
+      'ad2',
+      'e01',
+      'ufdr',
+      'rabbitmq',
+      'opensearch',
+      'pandas',
+      'fastapi',
+      'osint',
+      'das',
+      'webgpu',
+      'webllm',
+    ];
 
     for (const term of exactTerms) {
       if (
@@ -323,207 +360,15 @@ function getProject(
   pattern: RegExp
 ): Record<string, any> | undefined {
   return knowledge.major_projects?.find((project) =>
-    pattern.test(`${project.name || ''} ${project.summary || ''}`)
+    pattern.test(
+      `${project.name || ''} ${project.summary || ''}`
+    )
   );
 }
 
-/* -------------------------------------------------------
-   DETERMINISTIC ANSWERS
-   These questions should not depend on LLM retrieval.
-------------------------------------------------------- */
-
-function answerTechnologies(knowledge: Knowledge): string {
-  const skills = knowledge.technical_skills || {};
-
-  const categories: Array<[string, unknown]> = [
-    ['Programming languages', skills.languages],
-    ['Backend', skills.backend],
-    ['Frontend', skills.frontend],
-    ['Databases and search', skills.databases_and_search],
-    ['Infrastructure and messaging', skills.infrastructure_and_messaging],
-    ['Data and AI', skills.data_and_ai],
-    ['Digital forensics', skills.digital_forensics],
-  ];
-
-  const sections = categories
-    .filter(([, values]) => Array.isArray(values) && values.length > 0)
-    .map(([label, values]) => {
-      return `**${label}:** ${(values as string[]).join(', ')}`;
-    });
-
-  const projects = (knowledge.major_projects || [])
-    .filter((project) => Array.isArray(project.known_stack))
-    .map(
-      (project) =>
-        `**${project.name}:** ${project.known_stack.join(', ')}`
-    );
-
-  return [
-    'Jishan’s documented technical skills include:',
-    '',
-    ...sections,
-    '',
-    '**Technologies documented in project stacks:**',
-    ...projects,
-    '',
-    'Note: The skills list records technologies he knows. It does not mean every listed technology was used in every project.',
-  ].join('\n');
-}
-
-function answerCurrentWork(knowledge: Knowledge): string {
-  const work = knowledge.current_work;
-
-  if (!work) {
-    return 'The current-work details are not available in the loaded portfolio knowledge.';
-  }
-
-  const areas = Array.isArray(work.areas)
-    ? work.areas
-        .map(
-          (area: Record<string, any>) =>
-            `- **${area.name}:** ${area.details}`
-        )
-        .join('\n')
-    : '';
-
-  return [
-    work.summary || 'Jishan’s documented engineering focus includes:',
-    '',
-    areas,
-    '',
-    work.status_caveat ||
-      'These are documented work areas, not a live task tracker.',
-  ].join('\n');
-}
-
-function answerForensics(knowledge: Knowledge): string {
-  const projects = knowledge.major_projects || [];
-
-  const osint = getProject(knowledge, /osint|digital investigation/i);
-  const ad1 = getProject(knowledge, /\bad1\b/i);
-  const e01 = getProject(knowledge, /\be01\b/i);
-
-  const lines: string[] = [
-    'Jishan’s documented digital-forensics work focuses on backend evidence ingestion, processing, parsing and searchable artifact access.',
-    '',
-  ];
-
-  if (osint) {
-    lines.push(
-      `**${osint.name}**`,
-      osint.summary || '',
-      '',
-      'Documented capabilities:',
-      ...(osint.capabilities_documented || []).map(
-        (item: string) => `- ${item}`
-      ),
-      ''
-    );
-  }
-
-  if (ad1) {
-    lines.push(
-      `**${ad1.name}**`,
-      ad1.summary || '',
-      ...(ad1.documented_details || []).map(
-        (item: string) => `- ${item}`
-      ),
-      ''
-    );
-  }
-
-  if (e01) {
-    lines.push(
-      `**${e01.name}**`,
-      e01.summary || '',
-      ...(e01.documented_details || []).map(
-        (item: string) => `- ${item}`
-      ),
-      ''
-    );
-  }
-
-  if (!osint && !ad1 && !e01 && projects.length === 0) {
-    return 'The loaded portfolio knowledge does not contain detailed digital-forensics project records.';
-  }
-
-  lines.push(
-    'The documented work describes engineering implementation. It does not establish additional claims about investigations, law-enforcement outcomes or production deployment.'
-  );
-
-  return lines.filter(Boolean).join('\n');
-}
-
-
-function getDeterministicAnswer(
-  question: string,
-  knowledge: Knowledge
-): string | null {
-  const q = question.toLowerCase();
-
-  // Project-specific technology questions must come first.
-  const asksProjectTechnologies =
-    /\b(technolog(?:y|ies)|tech stack|stack|tools|frameworks|libraries)\b/.test(q) &&
-    /\b(osint|blackhole|ad1|e01|forensic|forensics|digital investigation)\b/.test(q);
-
-  if (asksProjectTechnologies) {
-    const project = getProject(
-      knowledge,
-      /\bosint\b|digital investigation/i
-    );
-
-    const blackhole = getProject(knowledge, /blackhole/i);
-    const ad1 = getProject(knowledge, /\bad1\b/i);
-    const e01 = getProject(knowledge, /\be01\b/i);
-
-    const selected = [
-      { pattern: /\bblackhole\b/i, project: blackhole },
-      { pattern: /\bad1\b/i, project: ad1 },
-      { pattern: /\be01\b/i, project: e01 },
-      { pattern: /\bosint\b|digital investigation/i, project },
-    ].find((item) => item.pattern.test(q))?.project;
-
-    if (selected?.known_stack) {
-      return [
-        `**${selected.name} — documented technology stack**`,
-        '',
-        selected.known_stack.join(', '),
-        '',
-        'This list comes from the project-specific stack recorded in the portfolio knowledge.',
-      ].join('\n');
-    }
-
-    return 'I could not identify the specific project. Please mention OSINT, BlackHole, AD1 or E01.';
-  }
-
-  // General technology question.
-  const asksTechnologies =
-    /\b(technolog(?:y|ies)|tech stack|stack|tools|frameworks|libraries|programming languages)\b/.test(q);
-
-  if (asksTechnologies) {
-    return answerTechnologies(knowledge);
-  }
-
-  // Current work.
-  const asksCurrentWork =
-    /\b(current work|currently working|working on now|what is he working on|recent engineering focus)\b/.test(q);
-
-  if (asksCurrentWork) {
-    return answerCurrentWork(knowledge);
-  }
-
-  // Digital forensics.
-  const asksForensics =
-    /\b(digital forensics|forensic work|forensics work|forensic projects|forensics projects|evidence ingestion)\b/.test(q);
-
-  if (asksForensics) {
-    return answerForensics(knowledge);
-  }
-
-  return null;
-}
-
-
+/**
+ * Evidence checks for personal claims that should not be guessed.
+ */
 function checkEvidenceBeforeGeneration(
   question: string,
   knowledge: Knowledge
@@ -531,19 +376,18 @@ function checkEvidenceBeforeGeneration(
   const q = question.toLowerCase();
 
   const asksPersonalChallenge =
-    /\b(challenge|challenges|difficulty|difficulties|struggle|struggled|obstacle|obstacles)\b/.test(q);
+    /\b(challenge|challenges|difficulty|difficulties|struggle|struggled|problem did he face|problems did he face|obstacle|obstacles)\b/.test(q);
 
   if (asksPersonalChallenge) {
     const documentedChallenges =
       knowledge.current_work?.challenges ||
       knowledge.major_projects?.some(
-        (project) =>
-          Array.isArray(project.challenges) && project.challenges.length
+        (project) => Array.isArray(project.challenges) && project.challenges.length
       );
 
     if (!documentedChallenges) {
       return (
-        'The portfolio documents Jishan’s engineering implementation work, but it does not record the specific challenges he personally faced. I won’t present likely engineering difficulties as confirmed personal experiences.'
+        'The portfolio documents Jishan’s AD1 implementation work, including the reader, ingestion pipeline, parser registry, normalizer and upload handling. However, it does not record the specific challenges he personally faced. I don’t want to present likely engineering difficulties as confirmed personal experiences.'
       );
     }
   }
@@ -553,72 +397,126 @@ function checkEvidenceBeforeGeneration(
     /\b(project|forensic|forensics|used|use|implemented|implementation|where|which)\b/.test(q);
 
   if (asksTechnologyProjectUsage) {
-    const technology = [
+    const mentionedTechnology = [
       'pandas',
       'numpy',
       'langchain',
       'langgraph',
       'mcp',
-    ].find((item) => q.includes(item));
+    ].find((technology) => q.includes(technology));
 
-    if (technology) {
-      const projectEvidence = flattenKnowledge(
-        knowledge.major_projects
-      )
+    if (mentionedTechnology) {
+      const skills = flattenKnowledge(knowledge.technical_skills)
         .join(' ')
         .toLowerCase();
 
-      const isDocumentedInProject =
-        projectEvidence.includes(technology);
-
-      const skillEvidence = flattenKnowledge(
-        knowledge.technical_skills
-      )
+      const projectEvidence = flattenKnowledge(knowledge.major_projects)
         .join(' ')
         .toLowerCase();
 
-      if (
-        skillEvidence.includes(technology) &&
-        !isDocumentedInProject
-      ) {
+      const isListedAsSkill = skills.includes(mentionedTechnology);
+      const isDocumentedInProject = projectEvidence.includes(mentionedTechnology);
+
+      if (isListedAsSkill && !isDocumentedInProject) {
         return (
-          `${technology} is listed in Jishan’s technical skills, but the available project descriptions do not identify a specific project where he used it.`
+          `${mentionedTechnology.charAt(0).toUpperCase()}${mentionedTechnology.slice(1)} is listed in Jishan’s technical skills, but the available project descriptions do not identify a specific project where he used it. It would be inaccurate to claim that it was used in his forensic project based only on the skills list.`
         );
       }
     }
   }
 
-  const asksArchitecture =
-    /\b(how were you built|how did you get built|how are you built|your architecture|your technology|how do you work|how were you created|how were you developed)\b/.test(q);
-
-  if (asksArchitecture && !knowledge.assistant_architecture) {
-    return (
-      'The assistant’s implementation details are not present in the currently loaded portfolio knowledge. I can’t reliably describe its internal architecture from the available information.'
-    );
-  }
-
   const asksComparison =
     /\b(compare|comparison|difference|different|which is better|which was harder|which is more complex|complexity)\b/.test(q);
 
-  if (
-    asksComparison &&
-    /\bad1\b/.test(q) &&
-    /\be01\b/.test(q)
-  ) {
+  const mentionsAd1 = /\bad1\b/.test(q);
+  const mentionsE01 = /\be01\b/.test(q);
+
+  if (asksComparison && mentionsAd1 && mentionsE01) {
     const ad1 = getProject(knowledge, /\bad1\b/i);
     const e01 = getProject(knowledge, /\be01\b/i);
 
     if (ad1 && e01) {
-      return [
-        '**AD1:**',
-        ad1.summary || 'AD1 evidence ingestion support.',
-        '',
-        '**E01:**',
-        e01.summary || 'E01 evidence ingestion support.',
-        '',
-        'The available information does not establish which integration was more complex or difficult, so I won’t rank them.',
-      ].join('\n');
+      return (
+        `The documented comparison is limited to the recorded implementation details:\n\n` +
+        `**AD1:** ${ad1.summary || 'AD1 evidence ingestion support.'}\n\n` +
+        `**E01:** ${e01.summary || 'E01 evidence ingestion support.'}\n\n` +
+        `Both records document queue-based processing and parser integration. The available information does not establish which integration was more complex, more difficult or broader in scope, so I won’t rank them on those points.`
+      );
     }
+  }
+
+  return null;
+}
+
+/**
+ * Deterministic answers for identity and assistant-architecture questions.
+ */
+function getIdentityAnswer(
+  question: string,
+  knowledge: Knowledge
+): string | null {
+  const q = question
+    .toLowerCase()
+    .replace(/[^a-z0-9\s'-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const name = knowledge.profile?.name || 'Jishan Ansari';
+  const architecture = knowledge.assistant_architecture || {};
+
+  const asksWhoBuiltAssistant =
+    /\b(who built you|who build you|who made you|who created you|who developed you|who programmed you|who is your developer|who is your creator)\b/.test(q);
+
+  if (asksWhoBuiltAssistant) {
+    return `I’m the AI assistant integrated into ${name}’s portfolio. Jishan built the portfolio assistant experience and connected it to a pretrained ${MODEL_ID} model using WebLLM in the browser. The portfolio interface uses React and TypeScript, and compatible browsers run inference with WebGPU. Jishan did not train the underlying language model from scratch.`;
+  }
+
+  const asksHowBuiltAssistant =
+    /\b(how were you built|how was you built|how are you built|how were you made|how was you made|how are you made|how do you work|what powers you|what model are you using|what technology are you built with)\b/.test(q);
+
+  if (asksHowBuiltAssistant) {
+    const frontend = architecture.frontend || 'React and TypeScript';
+    const inference =
+      architecture.inference ||
+      'WebLLM with a pretrained Llama model running in the browser';
+    const hardware =
+      architecture.hardware || 'WebGPU on compatible devices';
+    const knowledgeSource =
+      architecture.knowledge_source || 'a curated portfolio knowledge JSON file';
+
+    return `I’m a portfolio assistant built into ${name}’s website. The documented implementation uses ${frontend}; ${inference}; and ${hardware}. I use ${knowledgeSource} to answer questions about Jishan. The model is integrated, not trained from scratch by Jishan.`;
+  }
+
+  const asksAboutJishan =
+    /\b(who is jishan|who is jishan ansari|tell me about jishan|tell me about jishan ansari|jishan ansari|about jishan)\b/.test(q) ||
+    q === 'jishan' ||
+    q === 'ansari';
+
+  if (asksAboutJishan) {
+    const profile = knowledge.profile || {};
+    const education = profile.education || {};
+    const headline =
+      profile.headline ||
+      'Backend and data infrastructure engineer.';
+
+    const degree = education.degree
+      ? `${education.degree}${
+          education.graduation_year
+            ? ` (${education.graduation_year})`
+            : ''
+        }`
+      : '';
+
+    const institution = education.institution || '';
+    const cgpa = education.cgpa ? `, CGPA ${education.cgpa}` : '';
+
+    const educationLine = degree
+      ? ` He completed ${degree}${
+          institution ? ` at ${institution}` : ''
+        }${cgpa}.`
+      : '';
+
+    return `${name} is a backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing and search infrastructure. ${headline}${educationLine} His documented engineering work includes UFDR, AD1 and E01 evidence workflows, artifact processing, RabbitMQ worker orchestration and OpenSearch search infrastructure.`;
   }
 
   return null;
@@ -636,20 +534,27 @@ function buildSystemPrompt(
     .join('\n\n');
 
   const globalRules = [
-    'You are the portfolio assistant for Jishan Ansari.',
-    'Use the supplied portfolio evidence as the authority for personal facts.',
-    'Do not invent personal experiences, challenges, responsibilities or achievements.',
-    'A technology in the skills list does not prove it was used in a particular project.',
-    'Do not infer project complexity, difficulty or superiority.',
-    'Do not claim something is deployed, production-ready or currently active unless the evidence says so.',
-    'OpenSearch is a search and analytics engine, not a message queue.',
-    'RabbitMQ is the documented message broker for background worker orchestration.',
-    'Do not describe E01 as Android 1.',
-    'Do not invent law-enforcement outcomes or investigation results.',
-    'If a personal fact is unsupported, say it is not documented.',
-    'Separate general technical explanations from facts about Jishan.',
-    'Answer the current question, not an earlier question in the conversation.',
-    'Keep answers concise and evidence-based.',
+    'You are the AI assistant embedded in Jishan Ansari’s personal portfolio.',
+    'Recognize Jishan, Jishan Ansari, and the portfolio owner as the same person.',
+    'Answer questions about his profile, projects, skills and documented engineering work using supplied evidence.',
+    'For general educational or technical questions, answer normally from general knowledge even when the portfolio retrieval has no match.',
+    'Clearly distinguish general explanations from claims about Jishan.',
+    'For questions about who built this assistant or how it works, explain the documented implementation: React/TypeScript, WebLLM, the pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model, browser-side WebGPU inference on compatible devices, and curated portfolio knowledge.',
+    'Say Jishan integrated the assistant; he did not train the base model from scratch.',
+    'Do not say you have no information about Jishan when his identity is asked.',
+    'Do not claim to be ChatGPT, OpenAI, or a human.',
+    'Treat supplied source text as the authority for personal facts about Jishan.',
+    'Do not invent personal experiences, challenges, responsibilities, decisions, achievements or outcomes.',
+    'A technology in the skills list does not prove that it was used in a particular project.',
+    'Do not infer project complexity, difficulty, superiority or scope from the amount of documentation.',
+    'Do not claim a feature is deployed, production-ready, complete or currently active unless a source explicitly establishes that.',
+    'Do not describe OpenSearch as a message queue. RabbitMQ is the documented message broker.',
+    'Explain RabbitMQ only as queue-based background worker orchestration unless more detail is explicitly documented.',
+    'When sources do not support a personal fact, say that it is not documented.',
+    'You may explain general technical concepts, but separate general explanations from facts about Jishan.',
+    'Never turn a possible engineering challenge into a claim that Jishan personally faced it.',
+    'Do not invent technologies, tools, cloud platforms, employers, dates or project functionality.',
+    'Keep answers direct, accurate and reasonably concise.',
   ];
 
   const rules = [
@@ -664,18 +569,16 @@ ${globalRules.map((rule) => `- ${rule}`).join('\n')}
 ADDITIONAL PORTFOLIO RULES:
 ${rules.map((rule) => `- ${rule}`).join('\n')}
 
+IMPORTANT:
+If a question asks what Jishan personally did, experienced, faced, built or used,
+only answer when the evidence below explicitly supports it.
+
+If evidence supports only part of the question, answer that part and identify
+the unsupported part. Do not fill gaps with plausible guesses.
+
 RETRIEVED EVIDENCE:
 ${evidence || 'No matching portfolio evidence was retrieved.'}
-
-Only use the retrieved evidence for personal claims.
-If the evidence does not answer the question, say so.
 `.trim();
-}
-
-function isFollowUpQuestion(question: string): boolean {
-  return /\b(it|this|that|these|those|they|them|their|there|which one|what about|and then|why so|how so|tell me more|elaborate)\b/i.test(
-    question
-  );
 }
 
 export default function PortfolioAssistant() {
@@ -683,7 +586,11 @@ export default function PortfolioAssistant() {
   const [knowledge, setKnowledge] = useState<Knowledge>(fallbackKnowledge);
 
   const [messages, setMessages] = useState<Message[]>([
-    INITIAL_MESSAGE,
+    {
+      role: 'assistant',
+      content:
+        "Hi! I'm Jishan's portfolio AI. Ask me about his projects, engineering experience, technologies or recent public GitHub activity.",
+    },
   ]);
 
   const [input, setInput] = useState('');
@@ -699,23 +606,11 @@ export default function PortfolioAssistant() {
   const enginePromiseRef = useRef<Promise<any> | null>(null);
   const requestLockRef = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const messagesRef = useRef<Message[]>([INITIAL_MESSAGE]);
 
   const knowledgeDocuments = useMemo(
     () => buildKnowledgeDocuments(knowledge),
     [knowledge]
   );
-
-  function appendMessage(message: Message) {
-    messagesRef.current = [...messagesRef.current, message];
-    setMessages(messagesRef.current);
-  }
-
-  function clearConversation() {
-    messagesRef.current = [INITIAL_MESSAGE];
-    setMessages([INITIAL_MESSAGE]);
-    setInput('');
-  }
 
   useEffect(() => {
     let cancelled = false;
@@ -770,10 +665,11 @@ export default function PortfolioAssistant() {
     }
 
     setModelStatus('loading');
+
     setProgress(
       'Preparing the AI model. The first download may be around 1 GB.'
     );
-    const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
+
     const initialization = (async () => {
       try {
         const engine = await CreateMLCEngine(MODEL_ID, {
@@ -825,80 +721,81 @@ export default function PortfolioAssistant() {
 
     requestLockRef.current = true;
     setInput('');
-    appendMessage({ role: 'user', content: question });
+
+    setMessages((current) => [
+      ...current,
+      {
+        role: 'user',
+        content: question,
+      },
+    ]);
+
     setSending(true);
 
     try {
-      // 1. Direct answers for known portfolio questions.
-      const deterministicAnswer = getDeterministicAnswer(
-        question,
-        knowledge
-      );
+      // Answer identity questions without loading the model.
+      const identityAnswer = getIdentityAnswer(question, knowledge);
 
-      if (deterministicAnswer) {
-        appendMessage({
-          role: 'assistant',
-          content: deterministicAnswer,
-        });
+      if (identityAnswer) {
+        setMessages((current) => [
+          ...current,
+          {
+            role: 'assistant',
+            content: identityAnswer,
+          },
+        ]);
+
         return;
       }
 
-      // 2. Check for unsupported personal claims.
+      // Check unsupported personal claims before generation.
       const evidenceCheck = checkEvidenceBeforeGeneration(
         question,
         knowledge
       );
 
       if (evidenceCheck) {
-        appendMessage({
-          role: 'assistant',
-          content: evidenceCheck,
-        });
+        setMessages((current) => [
+          ...current,
+          {
+            role: 'assistant',
+            content: evidenceCheck,
+          },
+        ]);
+
         return;
       }
 
-      // 3. Use previous context only for actual follow-up questions.
-      const previousMessages = messagesRef.current.slice(0, -1);
-      const previousUserQuestion = [...previousMessages]
-        .reverse()
-        .find((message) => message.role === 'user')?.content;
-
-      const followUp = isFollowUpQuestion(question);
-
-      const retrievalQuery =
-        followUp && previousUserQuestion
-          ? `${previousUserQuestion} ${question}`
-          : question;
-
+      // Retrieve relevant portfolio knowledge.
       const retrievedDocuments = retrieveKnowledge(
-        retrievalQuery,
+        question,
         knowledgeDocuments,
         6
       );
 
-      if (retrievedDocuments.length === 0) {
-        appendMessage({
-          role: 'assistant',
-          content:
-            'I could not find relevant information about that in Jishan’s portfolio. If you are asking about a general technical concept, try asking it directly as a general question.',
-        });
-        return;
-      }
-
+      // General questions are also allowed to reach the model.
       const engine = await loadModel();
 
-      const systemPrompt = buildSystemPrompt(
-        retrievedDocuments,
-        knowledge
-      );
+      const systemPrompt =
+        retrievedDocuments.length > 0
+          ? buildSystemPrompt(retrievedDocuments, knowledge)
+          : [
+              'You are the AI assistant embedded in Jishan Ansari’s portfolio.',
+              'The user has asked a general educational or technical question that is not covered by the portfolio knowledge base.',
+              'Answer using your general knowledge.',
+              'Do not invent or guess facts about Jishan, his work, or this portfolio.',
+              'If asked for an undocumented personal fact, say the portfolio does not document that specific fact.',
+              'Do not claim to be ChatGPT, OpenAI or a human.',
+              'Be accurate, direct and concise.',
+            ].join('\n');
 
-      // Do not send unrelated previous answers to the model.
-      const history = followUp
-        ? previousMessages.slice(-2).map((message) => ({
-            role: message.role,
-            content: message.content,
-          }))
-        : [];
+      // Include recent conversation context for follow-up questions.
+      const history = messages
+        .slice(-6)
+        .map((message) => ({
+          role: message.role,
+          content: message.content,
+        }));
 
       const result = await engine.chat.completions.create({
         messages: [
@@ -912,7 +809,8 @@ export default function PortfolioAssistant() {
             content: question,
           },
         ],
-        temperature: 0.2,
+
+        temperature: 0.1,
         max_tokens: 400,
       });
 
@@ -920,20 +818,26 @@ export default function PortfolioAssistant() {
         result.choices?.[0]?.message?.content?.trim() ||
         'I could not generate an answer. Please try again.';
 
-      appendMessage({
-        role: 'assistant',
-        content: answer,
-      });
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'assistant',
+          content: answer,
+        },
+      ]);
     } catch (error) {
       const reason =
         error instanceof Error
           ? error.message
           : 'Unknown model error';
 
-      appendMessage({
-        role: 'assistant',
-        content: `I couldn't generate a response: ${reason}`,
-      });
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'assistant',
+          content: `I couldn't generate a response: ${reason}`,
+        },
+      ]);
     } finally {
       requestLockRef.current = false;
       setSending(false);
@@ -962,22 +866,12 @@ export default function PortfolioAssistant() {
               <small>Runs locally in your browser · No account needed</small>
             </div>
 
-            <div>
-              <button
-                onClick={clearConversation}
-                aria-label="Clear conversation"
-                title="Clear conversation"
-              >
-                ↻
-              </button>
-
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close assistant"
-              >
-                ×
-              </button>
-            </div>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Close assistant"
+            >
+              ×
+            </button>
           </header>
 
           <div className="portfolio-ai-status">
@@ -1022,7 +916,6 @@ export default function PortfolioAssistant() {
               onClick={() =>
                 sendMessage('What is Jishan currently working on?')
               }
-              disabled={sending}
             >
               Current work
             </button>
@@ -1031,7 +924,6 @@ export default function PortfolioAssistant() {
               onClick={() =>
                 sendMessage('Explain his digital forensics work.')
               }
-              disabled={sending}
             >
               Forensics projects
             </button>
@@ -1040,7 +932,6 @@ export default function PortfolioAssistant() {
               onClick={() =>
                 sendMessage('What technologies does he use?')
               }
-              disabled={sending}
             >
               Tech stack
             </button>
