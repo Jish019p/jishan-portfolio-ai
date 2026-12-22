@@ -114,7 +114,7 @@ const Portfolio: React.FC = () => {
           <p className="hero-intro">I’m <strong>Jishan Ansari</strong> — building dependable backend systems and exploring what autonomous AI can do with them.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#work">Explore my work <FaArrowDown /></a>
-            <a className="text-link" href="https://raw.githubusercontent.com/Jish019p/portfolio/main/public/images/jishan%27s%20resume.pdf" target="_blank" rel="noreferrer">View resume <FaArrowUpRightFromSquare /></a>
+            <a className="text-link" href="/Jishan-Ansari-Resume.pdf" target="_blank" rel="noreferrer">View resume <FaArrowUpRightFromSquare /></a>
             <a className="text-link" href="mailto:099jishanbusiness@gmail.com">Start a conversation <FaArrowUpRightFromSquare /></a>
           </div>
           <div className="hero-meta"><span>INDORE, INDIA</span><span>OPEN TO OPPORTUNITIES</span></div>
