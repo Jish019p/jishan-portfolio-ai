@@ -164,12 +164,17 @@ export default async function handler(req: any, res: any) {
     const currentText = atob(currentFile.content.replace(/\n/g, ''));
     const currentKnowledge = JSON.parse(currentText);
     const updatedKnowledge = await generateKnowledgeUpdate(currentKnowledge, sourceText, sourceLabel, geminiKey);
-    updatedKnowledge.generated_at = new Date().toISOString();
 
-    const updatedText = JSON.stringify(updatedKnowledge, null, 2) + '\n';
-    if (updatedText === currentText) {
+    // Ignore generated_at when checking for meaningful changes so scheduled runs
+    // do not open a new PR merely because the timestamp changed.
+    const { generated_at: _currentGeneratedAt, ...currentComparable } = currentKnowledge;
+    const { generated_at: _proposedGeneratedAt, ...proposedComparable } = updatedKnowledge;
+    if (JSON.stringify(currentComparable) === JSON.stringify(proposedComparable)) {
       return json(res, 200, { message: 'No knowledge changes were proposed.', changed: false });
     }
+
+    updatedKnowledge.generated_at = new Date().toISOString();
+    const updatedText = JSON.stringify(updatedKnowledge, null, 2) + '\n';
 
     const base = await githubRequest(`/repos/${REPOSITORY}/git/ref/heads/main`, githubToken);
     const branch = `knowledge/proposal-${Date.now()}`;
