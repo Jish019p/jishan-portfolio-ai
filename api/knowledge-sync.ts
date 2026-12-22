@@ -176,6 +176,25 @@ export default async function handler(req: any, res: any) {
     updatedKnowledge.generated_at = new Date().toISOString();
     const updatedText = JSON.stringify(updatedKnowledge, null, 2) + '\n';
 
+    const openPullRequests = await githubRequest(
+      `/repos/${REPOSITORY}/pulls?state=open&base=main&per_page=100`,
+      githubToken,
+    );
+    const existingPullRequest = Array.isArray(openPullRequests)
+      ? openPullRequests.find((item: any) =>
+          item.title === `Review portfolio knowledge update: ${sourceLabel}`,
+        )
+      : null;
+    if (existingPullRequest) {
+      return json(res, 200, {
+        message: 'A knowledge proposal for this source is already awaiting review.',
+        pullRequest: existingPullRequest.html_url,
+        number: existingPullRequest.number,
+        changed: true,
+        existing: true,
+      });
+    }
+
     const base = await githubRequest(`/repos/${REPOSITORY}/git/ref/heads/main`, githubToken);
     const branch = `knowledge/proposal-${Date.now()}`;
     await githubRequest(`/repos/${REPOSITORY}/git/refs`, githubToken, {
