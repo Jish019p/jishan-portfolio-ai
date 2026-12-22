@@ -724,59 +724,83 @@ function getDirectPortfolioAnswer(
   return null;
 }
 
+const MAX_INPUT_TOKENS = 3000;
+const MAX_OUTPUT_TOKENS = 450;
+const CHARS_PER_TOKEN_ESTIMATE = 3.5;
+
+function estimateTokens(text: string): number {
+  // Conservative character-based estimate. WebLLM's exact tokenizer is
+  // model-specific, so leave a safety margin rather than filling the window.
+  return Math.ceil(text.length / CHARS_PER_TOKEN_ESTIMATE);
+}
+
+function trimToTokenBudget(text: string, tokenBudget: number): string {
+  const maxChars = Math.max(0, Math.floor(tokenBudget * CHARS_PER_TOKEN_ESTIMATE));
+  if (text.length <= maxChars) return text;
+  return `${text.slice(0, Math.max(0, maxChars - 18)).trimEnd()}…[trimmed]`;
+}
+
 function buildSystemPrompt(
   retrievedDocuments: KnowledgeDocument[],
   knowledge: Knowledge
 ): string {
-  const evidence = retrievedDocuments
-    .map(
-      (document, index) =>
-        `SOURCE ${index + 1}: ${document.title}\n${document.content}`
-    )
-    .join('\n\n');
-
   const globalRules = [
-    'You are the AI portfolio assistant for Jishan Ansari.',
-    'Recognize Jishan and Jishan Ansari as the same person.',
-    'Use the complete structured portfolio knowledge below, not only retrieved excerpts.',
+    'You are the AI portfolio assistant for Jishan Ansari. Jishan and Jishan Ansari are the same person.',
+    'For personal facts, use only the supplied portfolio evidence. Never invent experience, challenges, achievements, employers, outcomes, URLs or contact details.',
+    'A listed skill does not prove it was used in a particular project. Do not infer project complexity.',
+    'Do not claim work is deployed, production-ready, complete or currently active unless documented.',
+    'RabbitMQ is the documented message broker; OpenSearch is not a message queue.',
+    'For undocumented personal facts, say the portfolio does not specify.',
+    'Never claim to be ChatGPT, OpenAI or a human. Jishan integrated a pretrained model; he did not train it from scratch.',
     'Answer general educational and technical questions using general knowledge.',
-    'For personal facts, use portfolio evidence only.',
-    'Do not invent personal experiences, challenges, achievements, employers or outcomes.',
-    'A technology listed in skills does not prove that it was used in a particular project.',
-    'Do not infer project complexity or difficulty.',
-    'Do not claim a feature is deployed, production-ready, complete or currently active unless explicitly documented.',
-    'Do not describe OpenSearch as a message queue. RabbitMQ is the documented message broker.',
-    'When a personal fact is not documented, say so clearly.',
-    'Never claim to be ChatGPT, OpenAI or a human.',
-    'Jishan integrated the pretrained model; he did not train it from scratch.',
-    'Do not invent URLs, contact information or academic results.',
-    'For academic questions, match qualification, year and organization.',
-    'Keep answers direct, accurate and reasonably concise.',
+    'Keep answers direct, accurate and concise.'
   ];
 
-  const rules = [
-    ...(knowledge.answering_rules || []),
-    knowledge.interpretation_rule || '',
-    knowledge.data_scope || '',
-  ].filter(Boolean);
+  const extraRules = (knowledge.answering_rules || []).slice(0, 5);
+  const evidence = retrievedDocuments.slice(0, 4).map((document, index) => {
+    const content = trimToTokenBudget(document.content, 190);
+    return `SOURCE ${index + 1}: ${document.title}\n${content}`;
+  }).join('\n\n');
 
-  return `
-${globalRules.map((rule) => `- ${rule}`).join('\n')}
+  const prompt = [
+    'PORTFOLIO ASSISTANT RULES:',
+    ...globalRules.map((rule) => `- ${rule}`),
+    ...extraRules.map((rule) => `- ${rule}`),
+    '',
+    'RELEVANT PORTFOLIO EVIDENCE:',
+    evidence || 'No matching portfolio excerpt was retrieved.',
+    '',
+    'Use evidence for personal questions. For general technical questions, answer normally.'
+  ].join('\n');
 
-ADDITIONAL PORTFOLIO RULES:
-${rules.map((rule) => `- ${rule}`).join('\n')}
+  return trimToTokenBudget(prompt, 1850);
+}
 
-COMPLETE PORTFOLIO KNOWLEDGE:
-${JSON.stringify(knowledge, null, 2)}
+function buildBoundedChatMessages(
+  systemPrompt: string,
+  history: Message[],
+  question: string
+): Array<{ role: 'system' | 'user' | 'assistant'; content: string }> {
+  const boundedSystem = trimToTokenBudget(systemPrompt, 1850);
+  const boundedQuestion = trimToTokenBudget(question, 300);
+  let remainingTokens = MAX_INPUT_TOKENS -
+    estimateTokens(boundedSystem) -
+    estimateTokens(boundedQuestion) - 80;
 
-RETRIEVED EVIDENCE:
-${evidence || 'No matching portfolio excerpt was retrieved.'}
+  const selectedHistory: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  for (const message of history.slice(-6).reverse()) {
+    const content = trimToTokenBudget(message.content, Math.min(350, remainingTokens));
+    const cost = estimateTokens(content) + 8;
+    if (cost > remainingTokens || remainingTokens <= 0) continue;
+    selectedHistory.unshift({ role: message.role, content });
+    remainingTokens -= cost;
+  }
 
-Use the complete portfolio knowledge even if lexical retrieval misses a keyword.
-For general technical questions, answer normally.
-For personal questions, do not guess beyond the supplied evidence.
-Resume, contact and social links are provided by the application itself.
-`.trim();
+  return [
+    { role: 'system', content: boundedSystem },
+    ...selectedHistory,
+    { role: 'user', content: boundedQuestion }
+  ];
 }
 
 export default function PortfolioAssistant() {
@@ -884,6 +908,11 @@ export default function PortfolioAssistant() {
         );
 
         const engine = await CreateMLCEngine(MODEL_ID, {
+          // Keep the model's context explicit; prompt construction below
+          // reserves room for the completion and runtime overhead.
+          engineConfig: {
+            context_window_size: 4096,
+          },
           initProgressCallback: (report: {
             text?: string;
             progress?: number;
@@ -978,7 +1007,7 @@ export default function PortfolioAssistant() {
       const retrievedDocuments = retrieveKnowledge(
         question,
         knowledgeDocuments,
-        8
+        4
       );
 
       // Even when retrieval finds no matching document,
@@ -990,27 +1019,16 @@ export default function PortfolioAssistant() {
         knowledge
       );
 
-      const history = messages
-        .slice(-6)
-        .map((message) => ({
-          role: message.role,
-          content: message.content,
-        }));
+      const chatMessages = buildBoundedChatMessages(
+        systemPrompt,
+        messages,
+        question
+      );
 
       const result = await engine.chat.completions.create({
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt,
-          },
-          ...history,
-          {
-            role: 'user',
-            content: question,
-          },
-        ],
+        messages: chatMessages,
         temperature: 0.1,
-        max_tokens: 500,
+        max_tokens: MAX_OUTPUT_TOKENS,
       });
 
       const answer =
