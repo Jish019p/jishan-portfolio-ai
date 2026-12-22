@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T12:49:38.004840+00:00",
+  "generated_at": "2026-12-22T12:53:08.733368+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-22T12:49:18Z",
+      "updated_at": "2026-12-22T12:52:32Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
+      "message": "Configure WebLLM context window using supported API",
+      "date": "2026-12-22T12:52:32Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/837058c5220e34068d7d8eae9cca090302f105d5"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
+      "message": "Prevent WebLLM context overflow with bounded prompts",
+      "date": "2026-12-22T12:52:20Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/794e36b97841a1421cb315b747ec81b843608bfe"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
       "message": "Render portfolio website with AI assistant",
       "date": "2026-12-22T12:49:18Z",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/2d64c0ee9f7be33233dfef9165169a74d9b9bda7"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Fix AI assistant stylesheet import",
-      "date": "2026-12-22T12:49:00Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/f15b34d168c8dc21a358ab87b6ff1e3b3703f9b9"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Restore original portfolio website component",
-      "date": "2026-12-22T12:48:36Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/3a7c5c06988d6f7a92d36870e9208c5c6c7da5fa"
     },
     {
       "repo": "portfolio",
