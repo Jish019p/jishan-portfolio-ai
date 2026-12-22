@@ -1,3 +1,4 @@
+
 {
   "schema_version": 2,
   "generated_at": null,
@@ -6,6 +7,11 @@
     "github": "https://github.com/Jish019p",
     "location": "Indore, Madhya Pradesh, India",
     "headline": "Backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing, search infrastructure and AI workflows.",
+    "contact": {
+      "email": "099jishanbusiness@gmail.com",
+      "github": "https://github.com/Jish019p",
+      "resume_path": "/Jishan-Ansari-Resume.pdf"
+    },
     "education": {
       "degree": "Bachelor of Technology in Computer Science and Information Technology",
       "graduation_year": 2026,
@@ -199,17 +205,18 @@
   },
   "repositories": [],
   "recent_activity": [],
-
-"assistant_architecture": {
-  "frontend": "React and TypeScript portfolio chat interface.",
-  "inference": "WebLLM runs a pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model directly in the visitor's browser.",
-  "hardware": "Browser-side inference uses WebGPU on compatible devices.",
-  "knowledge_source": "portfolio-knowledge.json contains curated profile, project, skills and engineering information.",
-  "retrieval": "A lightweight lexical retrieval layer selects relevant knowledge documents for each question.",
-  "conversation": "Recent conversation messages are included to support follow-up questions.",
-  "hosting": "The portfolio is statically hosted on GitHub Pages. No dedicated backend server or paid LLM API is required for assistant inference.",
-  "model_training": "The pretrained model is integrated into the application; it was not trained from scratch by Jishan."
-},
+  "assistant_architecture": {
+    "frontend": "React and TypeScript portfolio chat interface.",
+    "inference": "WebLLM runs a pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model directly in the visitor's browser.",
+    "hardware": "Browser-side inference uses WebGPU on compatible devices.",
+    "knowledge_source": "portfolio-knowledge.json contains curated profile, project, skills and engineering information.",
+    "retrieval": "A lightweight lexical retrieval layer selects up to six relevant knowledge documents for each question. Retrieval is supplementary and does not replace the complete knowledge source.",
+    "knowledge_access": "The complete portfolio-knowledge.json is included in the system prompt. Relevant retrieved documents are also included as supplementary context.",
+    "conversation": "Recent conversation messages are included to support follow-up questions.",
+    "hosting": "The portfolio frontend is deployed as a static Vite application on Vercel. The assistant runs inference in the visitor's browser using WebLLM and WebGPU; no dedicated LLM backend is required for local inference.",
+    "direct_actions": "Resume, email and GitHub actions are handled as direct links and do not require WebGPU or model initialization.",
+    "model_training": "The pretrained model is integrated into the application; it was not trained from scratch by Jishan."
+  },
   "data_scope": "Static profile and documented engineering context plus public GitHub repositories and recent public commit activity refreshed by GitHub Actions.",
   "interpretation_rule": "Public commits and repository timestamps show activity only. They do not prove that a feature is complete, tested, deployed or currently in progress. Prefer the dated portfolio facts and state uncertainty when current status is not observable.",
   "answering_rules": [
@@ -218,6 +225,10 @@
     "For qualification questions, include the B.Tech CS and IT degree, 2026 graduation, CGPA 7.9 and listed Coursera Django REST Framework certificate.",
     "For AD1 and E01 questions, explain the ingestion, worker, parser and indexing work using the documented details.",
     "Do not invent employer names, exact employment dates, salary, production users, deployments or unlisted achievements.",
-    "If a fact is not in this knowledge, say what is known and identify the missing detail rather than giving a generic no-information response."
+    "If a fact is not in this knowledge, say what is known and identify the missing detail rather than giving a generic no-information response.",
+    "For general programming and technical questions, answer using general technical knowledge even if portfolio retrieval finds no matching document.",
+    "Clearly distinguish general technical explanations from claims about Jishan personally.",
+    "Resume, email and GitHub direct actions should work without loading the WebLLM model.",
+    "Do not invent school boards, school years, phone numbers, employers or unlisted personal details."
   ]
 }

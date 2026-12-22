@@ -1,11 +1,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CreateMLCEngine } from '@mlc-ai/web-llm';
 import './PortfolioAssistant.css';
+
+type Action = {
+  label: string;
+  url: string;
+  download?: boolean;
+};
 
 type Message = {
   role: 'user' | 'assistant';
   content: string;
+  actions?: Action[];
 };
 
 type Knowledge = {
@@ -22,7 +28,6 @@ type Knowledge = {
   answering_rules?: string[];
   data_scope?: string;
   interpretation_rule?: string;
-  note?: string;
   [key: string]: any;
 };
 
@@ -34,72 +39,79 @@ type KnowledgeDocument = {
 
 const MODEL_ID = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
 
+const PUBLIC_PROFILE = {
+  email: '099jishanbusiness@gmail.com',
+  phone: '+91 6264697646',
+  github: 'https://github.com/Jish019p',
+  linkedin: 'https://linkedin.com/in/jishan-ansari-74363a280',
+  resume: `${import.meta.env.BASE_URL}Jishan-Ansari-Resume.pdf`,
+};
+
 const fallbackKnowledge: Knowledge = {
   profile: {
     name: 'Jishan Ansari',
-    github: 'https://github.com/Jish019p',
+    github: PUBLIC_PROFILE.github,
     location: 'Indore, Madhya Pradesh, India',
     headline:
-      'Backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing, search infrastructure and AI workflows.',
+      'Python Backend Developer focused on Data Engineering, Search Systems and Agentic AI.',
     education: {
       degree:
         'Bachelor of Technology in Computer Science and Information Technology',
       graduation_year: 2026,
       institution: 'Chameli Devi Group of Institutions (CDGI), Indore',
+      university: 'RGPV',
       cgpa: '7.9',
+      school_scores: {
+        class_10: '93%',
+        class_12: '86%',
+      },
+      academic_records: [
+        {
+          qualification: 'Class 10',
+          organization: 'MP Board',
+          year: 2020,
+          result: '93%',
+        },
+        {
+          qualification: 'Class 12',
+          organization: 'MP Board',
+          year: 2022,
+          result: '86%',
+        },
+        {
+          qualification: 'Bachelor of Computer Science & Engineering',
+          organization: 'RGPV',
+          year: '2022–2026',
+          result: 'CGPA 7.90',
+        },
+      ],
     },
-    qualifications_and_experience: {
-      certifications: ['Coursera certificate in Django REST Framework'],
-      experience_summary:
-        'Approximately six months of MERN-stack development, two paid internships and two live MERN projects. These are profile-reported details.',
-      community:
-        'Organized two hackathons; portfolio also lists four events and two or more workshops with Echelon Dev Society, CDGI (2025–2026).',
-    },
+    contact: PUBLIC_PROFILE,
   },
 
   current_work: {
     summary:
-      'Jishan’s documented recent engineering focus is digital-forensics backend and data infrastructure.',
+      'Jishan’s documented recent engineering focus is digital-forensics backend and data infrastructure. This is a summary of recorded work, not a live task tracker.',
     areas: [
-      {
-        name: 'Forensic evidence ingestion',
-        details:
-          'Backend workflows for UFDR, AD1 and E01 evidence, including upload handling, worker queues, parsing and indexing.',
-      },
-      {
-        name: 'AD1 integration',
-        details:
-          'AD1 reader and ingestion pipeline, parser registry, normalization into unified artifact records, and upload handling for .ad1/.ad2 segments.',
-      },
-      {
-        name: 'E01 integration',
-        details:
-          'E01 upload support, segment validation, E01 worker and parser integration, including Android-oriented parser wrappers.',
-      },
-      {
-        name: 'DAS / data access services',
-        details:
-          'Data-access query, service and route modules for retrieving forensic data.',
-      },
-      {
-        name: 'Search infrastructure',
-        details:
-          'OpenSearch indexing, mappings, artifact queries, aggregation and ingestion performance tuning.',
-      },
+      'UFDR, AD1 and E01 evidence ingestion',
+      'Artifact parsing and normalization',
+      'FastAPI backend services',
+      'RabbitMQ background workers',
+      'OpenSearch indexing and search infrastructure',
+      'Data-access APIs and pagination',
+      'PostgreSQL and multi-store data systems',
     ],
-    status_caveat:
-      'These are documented engineering focus areas, not a live task tracker.',
   },
 
   major_projects: [
     {
       name: 'OSINT Management / Digital Investigation Platform',
       summary:
-        'A backend platform for investigation workflows, case management, evidence processing, searchable intelligence and structured artifact access.',
+        'Backend platform for investigation workflows, case management, evidence processing, searchable intelligence and structured artifact access.',
       known_stack: [
         'Python',
         'FastAPI',
-        'SQLAlchemy (async)',
+        'SQLAlchemy',
         'PostgreSQL',
         'OpenSearch',
         'RabbitMQ',
@@ -107,47 +119,51 @@ const fallbackKnowledge: Knowledge = {
         'Docker',
         'React',
         'TypeScript',
-        'Tailwind CSS',
       ],
       capabilities_documented: [
         'Case-management and resource-management APIs',
-        'UFDR, AD1 and E01 evidence ingestion workflows',
+        'UFDR, AD1 and E01 evidence ingestion',
         'Artifact parsing and normalization',
-        'Search and aggregation over forensic artifacts',
-        'Background worker orchestration using RabbitMQ',
+        'Search and aggregation',
+        'RabbitMQ worker orchestration',
         'Data-access services and query APIs',
       ],
     },
     {
-      name: 'AD1 forensic integration',
+      name: 'AD1 Forensic Integration',
       summary:
-        'AD1 evidence ingestion support, including an AD1 reader, worker pipeline, parser registry, normalizer and upload-service integration for AD1/AD2 segments.',
-      known_stack: ['Python', 'FastAPI', 'RabbitMQ', 'OpenSearch', 'Docker'],
-      documented_details: [
-        'AD1 parser and normalizer workflow',
-        'ArtifactSpec registry approach',
-        'Android parser integrations',
-        'Upload endpoint POST /api/case-man/v1/upload-ad1',
-        'Queue-based processing',
+        'AD1 reader, ingestion pipeline, parser registry, normalizer and upload handling for AD1/AD2 segments.',
+      known_stack: [
+        'Python',
+        'FastAPI',
+        'RabbitMQ',
+        'OpenSearch',
+        'Docker',
       ],
     },
     {
-      name: 'E01 forensic integration',
+      name: 'E01 Forensic Integration',
       summary:
-        'E01 evidence upload and processing support, including segment validation, worker consumption and parser integration.',
-      known_stack: ['Python', 'FastAPI', 'RabbitMQ', 'OpenSearch', 'Docker'],
-      documented_details: [
-        'E01 upload support in resource management',
-        'E01 worker and parser modules',
-        'Native and Android-oriented parser wrappers',
-        'Queue-based processing',
+        'E01 upload support, segment validation, worker processing and parser integration.',
+      known_stack: [
+        'Python',
+        'FastAPI',
+        'RabbitMQ',
+        'OpenSearch',
+        'Docker',
       ],
     },
     {
       name: 'BlackHole — Threat Neutralization Platform',
       summary:
-        'A cybersecurity project focused on phishing, malicious URLs and anomaly analysis.',
-      known_stack: ['Python', 'React', 'Node.js', 'MongoDB', 'Gemini API'],
+        'Cybersecurity project focused on phishing, malicious URLs and anomaly analysis.',
+      known_stack: [
+        'Python',
+        'React',
+        'Node.js',
+        'MongoDB',
+        'Gemini API',
+      ],
     },
   ],
 
@@ -162,7 +178,13 @@ const fallbackKnowledge: Knowledge = {
       'SQLAlchemy',
       'Pydantic',
     ],
-    frontend: ['React', 'HTML', 'CSS', 'Tailwind CSS', 'Vite'],
+    frontend: [
+      'React',
+      'HTML',
+      'CSS',
+      'Tailwind CSS',
+      'Vite',
+    ],
     databases_and_search: [
       'PostgreSQL',
       'MongoDB',
@@ -201,28 +223,35 @@ const fallbackKnowledge: Knowledge = {
 
   engineering_highlights: {
     documented_performance_benchmark:
-      'A historical three-node OpenSearch benchmark indexed 1,024,000 documents at approximately 15,043 documents/second, with zero failed documents and zero HTTP 429 rejections. This is a historical test result, not a current production guarantee.',
+      'A historical three-node OpenSearch benchmark indexed 1,024,000 documents at approximately 15,043 documents per second, with zero failed documents and zero HTTP 429 rejections.',
   },
 
   answering_rules: [
     'Only state personal facts supported by the supplied knowledge.',
-    'Do not invent challenges, responsibilities, achievements, employers or project features.',
-    'A technology listed under technical skills does not prove it was used in a particular project.',
-    'Do not infer which project was more complex or difficult unless the knowledge explicitly says so.',
+    'Do not invent challenges, responsibilities, achievements or project features.',
+    'A technology listed in skills does not prove it was used in a specific project.',
+    'Do not infer which project was more complex or difficult.',
     'Do not treat public commits as proof of completed or deployed work.',
   ],
 
-  note:
-    'Fallback knowledge. The full portfolio-knowledge.json file should be used whenever available.',
+  assistant_architecture: {
+    frontend: 'React and TypeScript',
+    inference:
+      'WebLLM with a pretrained Llama 3.2 1B Instruct model',
+    hardware: 'WebGPU on compatible devices',
+    knowledge_source: 'portfolio-knowledge.json',
+    model_training:
+      'The pretrained model was integrated, not trained from scratch by Jishan.',
+  },
 };
 
 const STOP_WORDS = new Set([
-  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'to', 'of', 'in',
-  'on', 'for', 'and', 'or', 'with', 'his', 'her', 'he', 'she',
-  'it', 'this', 'that', 'what', 'how', 'why', 'when', 'where',
-  'who', 'does', 'did', 'do', 'has', 'have', 'had', 'can',
-  'could', 'would', 'should', 'about', 'tell', 'me', 'explain',
-  'please', 'jishan', 'him', 'their', 'they',
+  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'to', 'of',
+  'in', 'on', 'for', 'and', 'or', 'with', 'his', 'her', 'he',
+  'she', 'it', 'this', 'that', 'what', 'how', 'why', 'when',
+  'where', 'who', 'does', 'did', 'do', 'has', 'have', 'had',
+  'can', 'could', 'would', 'should', 'about', 'tell', 'me',
+  'explain', 'please', 'jishan', 'him', 'their', 'they',
 ]);
 
 function tokenize(value: string): string[] {
@@ -230,7 +259,17 @@ function tokenize(value: string): string[] {
     .toLowerCase()
     .replace(/[^a-z0-9+#.-]/g, ' ')
     .split(/\s+/)
-    .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+    .filter(
+      (word) => word.length > 1 && !STOP_WORDS.has(word)
+    );
+}
+
+function normalizeQuestion(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9+#.%\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function flattenKnowledge(
@@ -239,7 +278,10 @@ function flattenKnowledge(
 ): string[] {
   if (value === null || value === undefined) return [];
 
-  if (typeof value === 'string' || typeof value === 'number') {
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number'
+  ) {
     return [`${prefix}: ${String(value)}`];
   }
 
@@ -250,9 +292,13 @@ function flattenKnowledge(
   }
 
   if (typeof value === 'object') {
-    return Object.entries(value as Record<string, unknown>).flatMap(
-      ([key, item]) =>
-        flattenKnowledge(item, prefix ? `${prefix} ${key}` : key)
+    return Object.entries(
+      value as Record<string, unknown>
+    ).flatMap(([key, item]) =>
+      flattenKnowledge(
+        item,
+        prefix ? `${prefix} ${key}` : key
+      )
     );
   }
 
@@ -264,8 +310,13 @@ function buildKnowledgeDocuments(
 ): KnowledgeDocument[] {
   const documents: KnowledgeDocument[] = [];
 
-  const addDocument = (title: string, content: unknown) => {
-    const text = flattenKnowledge(content, title).join('\n').trim();
+  const addDocument = (
+    title: string,
+    content: unknown
+  ) => {
+    const text = flattenKnowledge(content, title)
+      .join('\n')
+      .trim();
 
     if (!text) return;
 
@@ -277,23 +328,54 @@ function buildKnowledgeDocuments(
   };
 
   addDocument('Profile and education', knowledge.profile);
-  addDocument('Documented current engineering work', knowledge.current_work);
+  addDocument(
+    'Documented current engineering work',
+    knowledge.current_work
+  );
   addDocument('Technical skills', knowledge.technical_skills);
-  addDocument('Engineering highlights', knowledge.engineering_highlights);
-  addDocument('Assistant architecture', knowledge.assistant_architecture);
-  addDocument('Portfolio answering rules', knowledge.answering_rules);
+  addDocument(
+    'Engineering highlights',
+    knowledge.engineering_highlights
+  );
+  addDocument(
+    'Assistant architecture',
+    knowledge.assistant_architecture
+  );
+
+  addDocument(
+    'Portfolio answering rules',
+    knowledge.answering_rules
+  );
+
   addDocument('Portfolio data scope', knowledge.data_scope);
-  addDocument('Portfolio interpretation rules', knowledge.interpretation_rule);
+  addDocument(
+    'Portfolio interpretation rules',
+    knowledge.interpretation_rule
+  );
 
-  (knowledge.major_projects || []).forEach((project, index) => {
-    addDocument(
-      `Project ${index + 1}: ${project.name || 'Unnamed project'}`,
-      project
-    );
-  });
+  (knowledge.major_projects || []).forEach(
+    (project, index) => {
+      addDocument(
+        `Project ${index + 1}: ${project.name || 'Unnamed project'}`,
+        project
+      );
+    }
+  );
 
-  addDocument('Public GitHub repositories', knowledge.repositories);
-  addDocument('Recent public GitHub activity', knowledge.recent_activity);
+  addDocument(
+    'Professional experience',
+    knowledge.professional_experience
+  );
+
+  addDocument(
+    'Public GitHub repositories',
+    knowledge.repositories
+  );
+
+  addDocument(
+    'Recent public GitHub activity',
+    knowledge.recent_activity
+  );
 
   return documents;
 }
@@ -301,7 +383,7 @@ function buildKnowledgeDocuments(
 function retrieveKnowledge(
   question: string,
   documents: KnowledgeDocument[],
-  limit = 6
+  limit = 8
 ): KnowledgeDocument[] {
   const queryTokens = tokenize(question);
 
@@ -366,9 +448,6 @@ function getProject(
   );
 }
 
-/**
- * Evidence checks for personal claims that should not be guessed.
- */
 function checkEvidenceBeforeGeneration(
   question: string,
   knowledge: Knowledge
@@ -376,13 +455,17 @@ function checkEvidenceBeforeGeneration(
   const q = question.toLowerCase();
 
   const asksPersonalChallenge =
-    /\b(challenge|challenges|difficulty|difficulties|struggle|struggled|problem did he face|problems did he face|obstacle|obstacles)\b/.test(q);
+    /\b(challenge|challenges|difficulty|difficulties|struggle|struggled|problem did he face|problems did he face|obstacle|obstacles)\b/.test(
+      q
+    );
 
   if (asksPersonalChallenge) {
     const documentedChallenges =
       knowledge.current_work?.challenges ||
       knowledge.major_projects?.some(
-        (project) => Array.isArray(project.challenges) && project.challenges.length
+        (project) =>
+          Array.isArray(project.challenges) &&
+          project.challenges.length
       );
 
     if (!documentedChallenges) {
@@ -394,53 +477,62 @@ function checkEvidenceBeforeGeneration(
 
   const asksTechnologyProjectUsage =
     /\b(pandas|numpy|langchain|langgraph|mcp)\b/.test(q) &&
-    /\b(project|forensic|forensics|used|use|implemented|implementation|where|which)\b/.test(q);
+    /\b(project|forensic|forensics|used|use|implemented|implementation|where|which)\b/.test(
+      q
+    );
 
   if (asksTechnologyProjectUsage) {
-    const mentionedTechnology = [
+    const technology = [
       'pandas',
       'numpy',
       'langchain',
       'langgraph',
       'mcp',
-    ].find((technology) => q.includes(technology));
+    ].find((item) => q.includes(item));
 
-    if (mentionedTechnology) {
-      const skills = flattenKnowledge(knowledge.technical_skills)
+    if (technology) {
+      const skills = flattenKnowledge(
+        knowledge.technical_skills
+      )
         .join(' ')
         .toLowerCase();
 
-      const projectEvidence = flattenKnowledge(knowledge.major_projects)
+      const projectEvidence = flattenKnowledge(
+        knowledge.major_projects
+      )
         .join(' ')
         .toLowerCase();
 
-      const isListedAsSkill = skills.includes(mentionedTechnology);
-      const isDocumentedInProject = projectEvidence.includes(mentionedTechnology);
-
-      if (isListedAsSkill && !isDocumentedInProject) {
+      if (
+        skills.includes(technology) &&
+        !projectEvidence.includes(technology)
+      ) {
         return (
-          `${mentionedTechnology.charAt(0).toUpperCase()}${mentionedTechnology.slice(1)} is listed in Jishan’s technical skills, but the available project descriptions do not identify a specific project where he used it. It would be inaccurate to claim that it was used in his forensic project based only on the skills list.`
+          `${technology} is listed in Jishan’s technical skills, but the available project descriptions do not identify a specific project where he used it.`
         );
       }
     }
   }
 
   const asksComparison =
-    /\b(compare|comparison|difference|different|which is better|which was harder|which is more complex|complexity)\b/.test(q);
+    /\b(compare|comparison|difference|different|which is better|which was harder|which is more complex|complexity)\b/.test(
+      q
+    );
 
-  const mentionsAd1 = /\bad1\b/.test(q);
-  const mentionsE01 = /\be01\b/.test(q);
-
-  if (asksComparison && mentionsAd1 && mentionsE01) {
+  if (
+    asksComparison &&
+    /\bad1\b/.test(q) &&
+    /\be01\b/.test(q)
+  ) {
     const ad1 = getProject(knowledge, /\bad1\b/i);
     const e01 = getProject(knowledge, /\be01\b/i);
 
     if (ad1 && e01) {
       return (
-        `The documented comparison is limited to the recorded implementation details:\n\n` +
-        `**AD1:** ${ad1.summary || 'AD1 evidence ingestion support.'}\n\n` +
-        `**E01:** ${e01.summary || 'E01 evidence ingestion support.'}\n\n` +
-        `Both records document queue-based processing and parser integration. The available information does not establish which integration was more complex, more difficult or broader in scope, so I won’t rank them on those points.`
+        `The documented comparison is limited to recorded implementation details:\n\n` +
+        `AD1: ${ad1.summary || 'AD1 evidence ingestion support.'}\n\n` +
+        `E01: ${e01.summary || 'E01 evidence ingestion support.'}\n\n` +
+        `The available information does not establish which integration was more complex or difficult.`
       );
     }
   }
@@ -449,74 +541,184 @@ function checkEvidenceBeforeGeneration(
 }
 
 /**
- * Deterministic answers for identity and assistant-architecture questions.
+ * Exact portfolio facts and links are handled by the app.
+ * The LLM is reserved for explanations and open-ended questions.
  */
-function getIdentityAnswer(
+function getDirectPortfolioAnswer(
   question: string,
   knowledge: Knowledge
-): string | null {
-  const q = question
-    .toLowerCase()
-    .replace(/[^a-z0-9\s'-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+): Message | null {
+  const q = normalizeQuestion(question);
 
-  const name = knowledge.profile?.name || 'Jishan Ansari';
-  const architecture = knowledge.assistant_architecture || {};
-
-  const asksWhoBuiltAssistant =
-    /\b(who built you|who build you|who made you|who created you|who developed you|who programmed you|who is your developer|who is your creator)\b/.test(q);
-
-  if (asksWhoBuiltAssistant) {
-    return `I’m the AI assistant integrated into ${name}’s portfolio. Jishan built the portfolio assistant experience and connected it to a pretrained ${MODEL_ID} model using WebLLM in the browser. The portfolio interface uses React and TypeScript, and compatible browsers run inference with WebGPU. Jishan did not train the underlying language model from scratch.`;
+  // Resume request
+  if (
+    /\b(resume|résumé|cv|curriculum vitae)\b/.test(q)
+  ) {
+    return {
+      role: 'assistant',
+      content:
+        "Here is Jishan Ansari's resume. You can open or download the PDF.",
+      actions: [
+        {
+          label: 'Download Jishan Ansari Resume (PDF)',
+          url: PUBLIC_PROFILE.resume,
+          download: true,
+        },
+      ],
+    };
   }
 
-  const asksHowBuiltAssistant =
-    /\b(how were you built|how was you built|how are you built|how were you made|how was you made|how are you made|how do you work|what powers you|what model are you using|what technology are you built with)\b/.test(q);
-
-  if (asksHowBuiltAssistant) {
-    const frontend = architecture.frontend || 'React and TypeScript';
-    const inference =
-      architecture.inference ||
-      'WebLLM with a pretrained Llama model running in the browser';
-    const hardware =
-      architecture.hardware || 'WebGPU on compatible devices';
-    const knowledgeSource =
-      architecture.knowledge_source || 'a curated portfolio knowledge JSON file';
-
-    return `I’m a portfolio assistant built into ${name}’s website. The documented implementation uses ${frontend}; ${inference}; and ${hardware}. I use ${knowledgeSource} to answer questions about Jishan. The model is integrated, not trained from scratch by Jishan.`;
+  // Contact details
+  if (
+    /\b(contact|contact details|email|e-mail|phone|mobile|call|reach him|contact number)\b/.test(
+      q
+    )
+  ) {
+    return {
+      role: 'assistant',
+      content:
+        `Here are Jishan's public contact details:\n\n` +
+        `Email: ${PUBLIC_PROFILE.email}\n` +
+        `Phone: ${PUBLIC_PROFILE.phone}`,
+      actions: [
+        {
+          label: 'Email Jishan',
+          url: `mailto:${PUBLIC_PROFILE.email}`,
+        },
+        {
+          label: 'Call Jishan',
+          url: `tel:${PUBLIC_PROFILE.phone.replace(/\s/g, '')}`,
+        },
+      ],
+    };
   }
 
-  const asksAboutJishan =
-    /\b(who is jishan|who is jishan ansari|tell me about jishan|tell me about jishan ansari|jishan ansari|about jishan)\b/.test(q) ||
-    q === 'jishan' ||
-    q === 'ansari';
+  // Social profiles
+  if (
+    /\b(github|git hub|linkedin|linked in|social media|social profile|social links|profiles)\b/.test(
+      q
+    )
+  ) {
+    return {
+      role: 'assistant',
+      content:
+        "Here are Jishan's public professional profiles:",
+      actions: [
+        {
+          label: 'GitHub Profile',
+          url: PUBLIC_PROFILE.github,
+        },
+        {
+          label: 'LinkedIn Profile',
+          url: PUBLIC_PROFILE.linkedin,
+        },
+      ],
+    };
+  }
 
-  if (asksAboutJishan) {
+  // Exact academic records
+  const education = knowledge.profile?.education || {};
+  const schoolScores = education.school_scores || {};
+
+  const records = [
+    {
+      keys: ['10th', 'class 10'],
+      year: '2020',
+      organization: 'MP Board',
+      qualification: 'Class 10',
+      result: schoolScores.class_10 || '93%',
+    },
+    {
+      keys: ['12th', 'class 12'],
+      year: '2022',
+      organization: 'MP Board',
+      qualification: 'Class 12',
+      result: schoolScores.class_12 || '86%',
+    },
+    {
+      keys: ['btech', 'b.tech', 'bachelor', 'engineering', 'graduation'],
+      year: String(education.graduation_year || '2026'),
+      organization: 'RGPV',
+      qualification:
+        'Bachelor of Computer Science & Engineering',
+      result: `CGPA ${education.cgpa || '7.9'}`,
+    },
+  ];
+
+  const asksAcademic =
+    /\b(percentage|percent|marks|score|cgpa|grade|result|academic)\b/.test(
+      q
+    );
+
+  if (asksAcademic) {
+    const hasYear = /\b(19|20)\d{2}\b/.test(q);
+    const hasBoard = /\bmp board\b/.test(q);
+    const hasRgpv = /\brgpv\b/.test(q);
+
+    const matches = records.filter((record) => {
+      const qualificationMatch = record.keys.some((key) =>
+        q.includes(key)
+      );
+
+      const yearMatch = q.includes(record.year);
+
+      const organizationMatch =
+        (record.organization === 'MP Board' && hasBoard) ||
+        (record.organization === 'RGPV' && hasRgpv);
+
+      if (hasYear && !yearMatch) return false;
+      if (hasBoard && record.organization !== 'MP Board') return false;
+      if (hasRgpv && record.organization !== 'RGPV') return false;
+
+      if (qualificationMatch) return true;
+      if (hasYear && organizationMatch) return true;
+
+      return false;
+    });
+
+    const selected = matches.length ? matches : records;
+
+    return {
+      role: 'assistant',
+      content: selected
+        .map(
+          (record) =>
+            `${record.qualification}\n` +
+            `Organization: ${record.organization}\n` +
+            `Year: ${record.year}\n` +
+            `Result: ${record.result}`
+        )
+        .join('\n\n'),
+    };
+  }
+
+  // Identity
+  if (
+    /\b(who is jishan|who is jishan ansari|tell me about jishan|about jishan|jishan ansari)\b/.test(
+      q
+    ) ||
+    q === 'jishan'
+  ) {
     const profile = knowledge.profile || {};
-    const education = profile.education || {};
-    const headline =
-      profile.headline ||
-      'Backend and data infrastructure engineer.';
 
-    const degree = education.degree
-      ? `${education.degree}${
-          education.graduation_year
-            ? ` (${education.graduation_year})`
-            : ''
-        }`
-      : '';
+    return {
+      role: 'assistant',
+      content:
+        `${profile.name || 'Jishan Ansari'} is a ${profile.headline || 'Python backend developer focused on data engineering, search systems and digital forensics.'} His documented work includes backend services, forensic evidence processing, artifact parsing, RabbitMQ worker orchestration and OpenSearch search infrastructure.`,
+    };
+  }
 
-    const institution = education.institution || '';
-    const cgpa = education.cgpa ? `, CGPA ${education.cgpa}` : '';
-
-    const educationLine = degree
-      ? ` He completed ${degree}${
-          institution ? ` at ${institution}` : ''
-        }${cgpa}.`
-      : '';
-
-    return `${name} is a backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing and search infrastructure. ${headline}${educationLine} His documented engineering work includes UFDR, AD1 and E01 evidence workflows, artifact processing, RabbitMQ worker orchestration and OpenSearch search infrastructure.`;
+  // Assistant identity
+  if (
+    /\b(who built you|who build you|who made you|who created you|who developed you|how were you built|how was you built|how are you built|how do you work|your architecture|what model are you using)\b/.test(
+      q
+    )
+  ) {
+    return {
+      role: 'assistant',
+      content:
+        "I'm the AI assistant integrated into Jishan's portfolio. The interface uses React and TypeScript, and WebLLM runs a pretrained Llama 3.2 1B Instruct model in the visitor's browser using WebGPU on compatible devices. Jishan integrated the pretrained model; he did not train it from scratch.",
+    };
   }
 
   return null;
@@ -534,26 +736,21 @@ function buildSystemPrompt(
     .join('\n\n');
 
   const globalRules = [
-    'You are the AI assistant embedded in Jishan Ansari’s personal portfolio.',
-    'Recognize Jishan, Jishan Ansari, and the portfolio owner as the same person.',
-    'Answer questions about his profile, projects, skills and documented engineering work using supplied evidence.',
-    'For general educational or technical questions, answer normally from general knowledge even when the portfolio retrieval has no match.',
-    'Clearly distinguish general explanations from claims about Jishan.',
-    'For questions about who built this assistant or how it works, explain the documented implementation: React/TypeScript, WebLLM, the pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model, browser-side WebGPU inference on compatible devices, and curated portfolio knowledge.',
-    'Say Jishan integrated the assistant; he did not train the base model from scratch.',
-    'Do not say you have no information about Jishan when his identity is asked.',
-    'Do not claim to be ChatGPT, OpenAI, or a human.',
-    'Treat supplied source text as the authority for personal facts about Jishan.',
-    'Do not invent personal experiences, challenges, responsibilities, decisions, achievements or outcomes.',
-    'A technology in the skills list does not prove that it was used in a particular project.',
-    'Do not infer project complexity, difficulty, superiority or scope from the amount of documentation.',
-    'Do not claim a feature is deployed, production-ready, complete or currently active unless a source explicitly establishes that.',
+    'You are the AI portfolio assistant for Jishan Ansari.',
+    'Recognize Jishan and Jishan Ansari as the same person.',
+    'Use the complete structured portfolio knowledge below, not only retrieved excerpts.',
+    'Answer general educational and technical questions using general knowledge.',
+    'For personal facts, use portfolio evidence only.',
+    'Do not invent personal experiences, challenges, achievements, employers or outcomes.',
+    'A technology listed in skills does not prove that it was used in a particular project.',
+    'Do not infer project complexity or difficulty.',
+    'Do not claim a feature is deployed, production-ready, complete or currently active unless explicitly documented.',
     'Do not describe OpenSearch as a message queue. RabbitMQ is the documented message broker.',
-    'Explain RabbitMQ only as queue-based background worker orchestration unless more detail is explicitly documented.',
-    'When sources do not support a personal fact, say that it is not documented.',
-    'You may explain general technical concepts, but separate general explanations from facts about Jishan.',
-    'Never turn a possible engineering challenge into a claim that Jishan personally faced it.',
-    'Do not invent technologies, tools, cloud platforms, employers, dates or project functionality.',
+    'When a personal fact is not documented, say so clearly.',
+    'Never claim to be ChatGPT, OpenAI or a human.',
+    'Jishan integrated the pretrained model; he did not train it from scratch.',
+    'Do not invent URLs, contact information or academic results.',
+    'For academic questions, match qualification, year and organization.',
     'Keep answers direct, accurate and reasonably concise.',
   ];
 
@@ -569,27 +766,29 @@ ${globalRules.map((rule) => `- ${rule}`).join('\n')}
 ADDITIONAL PORTFOLIO RULES:
 ${rules.map((rule) => `- ${rule}`).join('\n')}
 
-IMPORTANT:
-If a question asks what Jishan personally did, experienced, faced, built or used,
-only answer when the evidence below explicitly supports it.
-
-If evidence supports only part of the question, answer that part and identify
-the unsupported part. Do not fill gaps with plausible guesses.
+COMPLETE PORTFOLIO KNOWLEDGE:
+${JSON.stringify(knowledge, null, 2)}
 
 RETRIEVED EVIDENCE:
-${evidence || 'No matching portfolio evidence was retrieved.'}
+${evidence || 'No matching portfolio excerpt was retrieved.'}
+
+Use the complete portfolio knowledge even if lexical retrieval misses a keyword.
+For general technical questions, answer normally.
+For personal questions, do not guess beyond the supplied evidence.
+Resume, contact and social links are provided by the application itself.
 `.trim();
 }
 
 export default function PortfolioAssistant() {
   const [open, setOpen] = useState(false);
-  const [knowledge, setKnowledge] = useState<Knowledge>(fallbackKnowledge);
+  const [knowledge, setKnowledge] =
+    useState<Knowledge>(fallbackKnowledge);
 
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
       content:
-        "Hi! I'm Jishan's portfolio AI. Ask me about his projects, engineering experience, technologies or recent public GitHub activity.",
+        "Hi! I'm Jishan's portfolio AI. Ask me about his projects, engineering experience, technologies, education, resume or contact details.",
     },
   ]);
 
@@ -627,7 +826,10 @@ export default function PortfolioAssistant() {
       })
       .then((data: Knowledge) => {
         if (!cancelled) {
-          setKnowledge(data);
+          setKnowledge({
+            ...fallbackKnowledge,
+            ...data,
+          });
         }
       })
       .catch(() => {
@@ -656,22 +858,31 @@ export default function PortfolioAssistant() {
       return enginePromiseRef.current;
     }
 
-    if (!('gpu' in navigator)) {
+    if (
+      typeof navigator === 'undefined' ||
+      !('gpu' in navigator)
+    ) {
       setModelStatus('unsupported');
 
       throw new Error(
-        'This browser does not support WebGPU. Please use an up-to-date Chrome or Edge browser on a compatible device.'
+        'This browser does not support WebGPU. Direct portfolio links and facts still work, but AI-generated answers require a compatible browser.'
       );
     }
 
     setModelStatus('loading');
 
     setProgress(
-      'Preparing the AI model. The first download may be around 1 GB.'
+      'Preparing the AI model. The first download may take a while.'
     );
 
     const initialization = (async () => {
       try {
+        // Lazy-load WebLLM so the model library is not loaded
+        // into the initial portfolio page bundle.
+        const { CreateMLCEngine } = await import(
+          '@mlc-ai/web-llm'
+        );
+
         const engine = await CreateMLCEngine(MODEL_ID, {
           initProgressCallback: (report: {
             text?: string;
@@ -733,22 +944,21 @@ export default function PortfolioAssistant() {
     setSending(true);
 
     try {
-      // Answer identity questions without loading the model.
-      const identityAnswer = getIdentityAnswer(question, knowledge);
+      // Exact portfolio information and links do not need
+      // an LLM inference call.
+      const directAnswer = getDirectPortfolioAnswer(
+        question,
+        knowledge
+      );
 
-      if (identityAnswer) {
+      if (directAnswer) {
         setMessages((current) => [
           ...current,
-          {
-            role: 'assistant',
-            content: identityAnswer,
-          },
+          directAnswer,
         ]);
-
         return;
       }
 
-      // Check unsupported personal claims before generation.
       const evidenceCheck = checkEvidenceBeforeGeneration(
         question,
         knowledge
@@ -762,34 +972,24 @@ export default function PortfolioAssistant() {
             content: evidenceCheck,
           },
         ]);
-
         return;
       }
 
-      // Retrieve relevant portfolio knowledge.
       const retrievedDocuments = retrieveKnowledge(
         question,
         knowledgeDocuments,
-        6
+        8
       );
 
-      // General questions are also allowed to reach the model.
+      // Even when retrieval finds no matching document,
+      // the LLM can answer general technical questions.
       const engine = await loadModel();
 
-      const systemPrompt =
-        retrievedDocuments.length > 0
-          ? buildSystemPrompt(retrievedDocuments, knowledge)
-          : [
-              'You are the AI assistant embedded in Jishan Ansari’s portfolio.',
-              'The user has asked a general educational or technical question that is not covered by the portfolio knowledge base.',
-              'Answer using your general knowledge.',
-              'Do not invent or guess facts about Jishan, his work, or this portfolio.',
-              'If asked for an undocumented personal fact, say the portfolio does not document that specific fact.',
-              'Do not claim to be ChatGPT, OpenAI or a human.',
-              'Be accurate, direct and concise.',
-            ].join('\n');
+      const systemPrompt = buildSystemPrompt(
+        retrievedDocuments,
+        knowledge
+      );
 
-      // Include recent conversation context for follow-up questions.
       const history = messages
         .slice(-6)
         .map((message) => ({
@@ -809,9 +1009,8 @@ export default function PortfolioAssistant() {
             content: question,
           },
         ],
-
         temperature: 0.1,
-        max_tokens: 400,
+        max_tokens: 500,
       });
 
       const answer =
@@ -863,7 +1062,9 @@ export default function PortfolioAssistant() {
           <header className="portfolio-ai-header">
             <div>
               <strong>Jishan's AI Assistant</strong>
-              <small>Runs locally in your browser · No account needed</small>
+              <small>
+                WebLLM · Runs locally in your browser
+              </small>
             </div>
 
             <button
@@ -875,7 +1076,11 @@ export default function PortfolioAssistant() {
           </header>
 
           <div className="portfolio-ai-status">
-            <span className={modelStatus === 'ready' ? 'is-ready' : ''} />
+            <span
+              className={
+                modelStatus === 'ready' ? 'is-ready' : ''
+              }
+            />
 
             {modelStatus === 'ready'
               ? 'AI ready'
@@ -885,11 +1090,13 @@ export default function PortfolioAssistant() {
                   ? 'WebGPU unavailable'
                   : modelStatus === 'error'
                     ? 'Model error'
-                    : 'AI model loads when you send your first question'}
+                    : 'Portfolio knowledge ready · AI loads when needed'}
           </div>
 
           {progress && modelStatus !== 'ready' && (
-            <p className="portfolio-ai-progress">{progress}</p>
+            <p className="portfolio-ai-progress">
+              {progress}
+            </p>
           )}
 
           <div className="portfolio-ai-messages">
@@ -898,7 +1105,30 @@ export default function PortfolioAssistant() {
                 className={`portfolio-ai-message ${message.role}`}
                 key={`${message.role}-${index}`}
               >
-                {message.content}
+                <div className="portfolio-ai-message-text">
+                  {message.content}
+                </div>
+
+                {message.actions?.map((action) => (
+                  <a
+                    key={action.url}
+                    className="portfolio-ai-action"
+                    href={action.url}
+                    target={
+                      action.url.startsWith('http')
+                        ? '_blank'
+                        : undefined
+                    }
+                    rel="noopener noreferrer"
+                    download={
+                      action.download
+                        ? 'Jishan-Ansari-Resume.pdf'
+                        : undefined
+                    }
+                  >
+                    {action.label}
+                  </a>
+                ))}
               </div>
             ))}
 
@@ -914,7 +1144,9 @@ export default function PortfolioAssistant() {
           <div className="portfolio-ai-suggestions">
             <button
               onClick={() =>
-                sendMessage('What is Jishan currently working on?')
+                sendMessage(
+                  'What is Jishan currently working on?'
+                )
               }
             >
               Current work
@@ -922,7 +1154,9 @@ export default function PortfolioAssistant() {
 
             <button
               onClick={() =>
-                sendMessage('Explain his digital forensics work.')
+                sendMessage(
+                  'Explain his digital forensics work.'
+                )
               }
             >
               Forensics projects
@@ -930,10 +1164,48 @@ export default function PortfolioAssistant() {
 
             <button
               onClick={() =>
-                sendMessage('What technologies does he use?')
+                sendMessage(
+                  'What technologies does he use?'
+                )
               }
             >
               Tech stack
+            </button>
+
+            <button
+              onClick={() =>
+                sendMessage('Give me Jishan’s resume')
+              }
+            >
+              Resume
+            </button>
+
+            <button
+              onClick={() =>
+                sendMessage('Show Jishan’s contact details')
+              }
+            >
+              Contact
+            </button>
+
+            <button
+              onClick={() =>
+                sendMessage(
+                  'Show Jishan’s GitHub and LinkedIn profiles'
+                )
+              }
+            >
+              Social profiles
+            </button>
+
+            <button
+              onClick={() =>
+                sendMessage(
+                  'What is Jishan’s 12th percentage in MP Board in 2022?'
+                )
+              }
+            >
+              Academic results
             </button>
           </div>
 
@@ -946,7 +1218,9 @@ export default function PortfolioAssistant() {
           >
             <input
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onChange={(event) =>
+                setInput(event.target.value)
+              }
               placeholder="Ask about Jishan's work…"
               aria-label="Ask the portfolio assistant"
             />
@@ -960,8 +1234,8 @@ export default function PortfolioAssistant() {
           </form>
 
           <p className="portfolio-ai-footnote">
-            First visit downloads the model to this browser.
-            WebGPU-compatible browser required.
+            Portfolio facts and links are directly available.
+            AI-generated answers use WebLLM and require WebGPU.
           </p>
         </section>
       )}
