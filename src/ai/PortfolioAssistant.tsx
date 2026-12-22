@@ -1,6 +1,5 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CreateMLCEngine } from '@mlc-ai/web-llm';
 import './PortfolioAssistant.css';
 
 type Message = {
@@ -774,7 +773,7 @@ export default function PortfolioAssistant() {
     setProgress(
       'Preparing the AI model. The first download may be around 1 GB.'
     );
-
+    const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
     const initialization = (async () => {
       try {
         const engine = await CreateMLCEngine(MODEL_ID, {
