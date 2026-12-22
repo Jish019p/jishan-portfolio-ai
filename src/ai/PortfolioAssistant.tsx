@@ -1093,7 +1093,7 @@ export default function PortfolioAssistant() {
             max_tokens: MAX_OUTPUT_TOKENS,
           });
           answer = result.choices?.[0]?.message?.content?.trim() || '';
-        } catch (localError) {
+        } catch {
           // GPU may be present but insufficient or unavailable at runtime.
           shouldUseCloud = true;
           setUseCloudFallback(true);
@@ -1200,16 +1200,14 @@ export default function PortfolioAssistant() {
               }
             />
 
-            {useCloudFallback && modelStatus === 'ready'
-              ? 'Cloud AI ready'
+            {useCloudFallback
+              ? modelStatus === 'ready' ? 'Cloud AI ready' : 'Cloud AI · Mobile / no-GPU mode'
               : modelStatus === 'ready'
                 ? 'Local AI ready'
                 : modelStatus === 'loading'
-                ? 'Loading AI model'
-                : modelStatus === 'unsupported'
-                  ? 'WebGPU unavailable'
+                  ? 'Loading AI model'
                   : modelStatus === 'error'
-                    ? 'Model error'
+                    ? 'Local AI error · Cloud fallback available'
                     : 'Portfolio knowledge ready · AI loads when needed'}
           </div>
 
