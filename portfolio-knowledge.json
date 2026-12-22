@@ -1,0 +1,526 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-22T10:24:03.748073+00:00",
+  "profile": {
+    "name": "JISHAN ANSARI",
+    "github": "https://github.com/Jish019p",
+    "location": "Indore, Madhya Pradesh, India",
+    "headline": "Backend and data infrastructure engineer focused on Python, FastAPI, digital forensics, evidence processing, search infrastructure and AI workflows.",
+    "education": {
+      "degree": "Bachelor of Technology in Computer Science and Information Technology",
+      "graduation_year": 2026,
+      "institution": "Chameli Devi Group of Institutions (CDGI), Indore",
+      "cgpa": "7.9",
+      "school_scores": {
+        "class_10": "93%",
+        "class_12": "86%"
+      }
+    },
+    "qualifications_and_experience": {
+      "certifications": [
+        "Coursera certificate in Django REST Framework"
+      ],
+      "experience_summary": "Previously documented experience includes approximately six months of MERN-stack development, two paid internships, and two live MERN projects. Treat these as profile-reported experience, not independently verified employment records.",
+      "community": "Organized two hackathons; portfolio also lists four events and two or more workshops with Echelon Dev Society, CDGI (2025–2026)."
+    },
+    "bio": "Hi! I’m Jishan Ansari,   strong interest in software development, particularly in full-stack web development and applications.",
+    "public_repositories": 15
+  },
+  "current_work": {
+    "summary": "Jishan's documented recent engineering focus is digital-forensics backend and data infrastructure: integrating forensic evidence formats, processing artifacts, building data-access APIs, and improving ingestion/search reliability. This is a summary of recorded work, not a live claim that every task remains in progress today.",
+    "areas": [
+      {
+        "name": "Forensic evidence ingestion",
+        "details": "Backend workflows for UFDR, AD1 and E01 evidence, including upload handling, worker queues, parsing and indexing."
+      },
+      {
+        "name": "AD1 integration",
+        "details": "AD1 reader and ingestion pipeline, parser registry, normalization into unified artifact records, and upload handling for .ad1/.ad2 segments."
+      },
+      {
+        "name": "E01 integration",
+        "details": "E01 upload support, segment validation, E01 worker and parser integration, including Android-oriented parser wrappers."
+      },
+      {
+        "name": "DAS / data access services",
+        "details": "Data-access query, service and route modules for retrieving forensic data."
+      },
+      {
+        "name": "Search infrastructure",
+        "details": "OpenSearch indexing, mappings, artifact queries, aggregation and ingestion performance tuning."
+      },
+      {
+        "name": "Artifact separation",
+        "details": "Investigating and fixing cases where artifacts from different evidence uploads are merged; desired behavior is to keep records separated by source filename or unified evidence type."
+      }
+    ],
+    "status_caveat": "Use 'documented work', 'has worked on' or 'recent engineering focus'. Do not say a task is currently active, complete, deployed or verified unless fresh source data proves it."
+  },
+  "major_projects": [
+    {
+      "name": "BlackHole — Threat Neutralization Platform",
+      "category": "Cybersecurity / AI",
+      "summary": "A threat-analysis platform concept/project focused on bringing together security signals and context-aware analysis for phishing, malicious URLs and anomalies.",
+      "known_stack": [
+        "Python",
+        "React",
+        "Node.js",
+        "MongoDB",
+        "Gemini API"
+      ],
+      "status": "Portfolio-listed project; do not infer current deployment or completion."
+    },
+    {
+      "name": "OSINT Management / Digital Investigation Platform",
+      "category": "Digital forensics / OSINT / backend systems",
+      "summary": "A backend platform for investigation workflows, case management, evidence processing, searchable intelligence and structured artifact access.",
+      "known_stack": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy (async)",
+        "PostgreSQL",
+        "OpenSearch",
+        "RabbitMQ",
+        "Redis",
+        "Docker",
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "capabilities_documented": [
+        "Case-management and resource-management APIs",
+        "UFDR, AD1 and E01 evidence ingestion workflows",
+        "Artifact parsing and normalization",
+        "Search and aggregation over forensic artifacts",
+        "Background worker orchestration using RabbitMQ",
+        "Data-access services and query APIs",
+        "Device-file and artifact pagination"
+      ]
+    },
+    {
+      "name": "AD1 forensic integration",
+      "category": "Digital forensics",
+      "summary": "Implemented AD1 evidence ingestion support, including an AD1 reader, worker pipeline, parser registry, normalizer and upload-service integration for AD1/AD2 segments.",
+      "known_stack": [
+        "Python",
+        "FastAPI",
+        "RabbitMQ",
+        "OpenSearch",
+        "Docker"
+      ],
+      "documented_details": [
+        "AD1 parser and normalizer workflow",
+        "ArtifactSpec registry approach",
+        "Android parser integrations",
+        "Upload endpoint POST /api/case-man/v1/upload-ad1",
+        "Queue-based processing"
+      ]
+    },
+    {
+      "name": "E01 forensic integration",
+      "category": "Digital forensics",
+      "summary": "Added E01 evidence upload and processing support, including segment validation, worker consumption and parser integration.",
+      "known_stack": [
+        "Python",
+        "FastAPI",
+        "RabbitMQ",
+        "OpenSearch",
+        "Docker"
+      ],
+      "documented_details": [
+        "E01 upload support in resource management",
+        "E01 worker and parser modules",
+        "Native and Android-oriented parser wrappers",
+        "Queue-based processing"
+      ]
+    }
+  ],
+  "technical_skills": {
+    "languages": [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "SQL"
+    ],
+    "backend": [
+      "FastAPI",
+      "Django",
+      "Django REST Framework",
+      "Node.js",
+      "Express.js",
+      "SQLAlchemy",
+      "Pydantic",
+      "Uvicorn"
+    ],
+    "frontend": [
+      "React",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Vite"
+    ],
+    "databases_and_search": [
+      "PostgreSQL",
+      "MongoDB",
+      "OpenSearch",
+      "Redis",
+      "Neo4j"
+    ],
+    "infrastructure_and_messaging": [
+      "Docker",
+      "RabbitMQ",
+      "Nginx",
+      "Git",
+      "GitHub Actions"
+    ],
+    "data_and_ai": [
+      "NumPy",
+      "Pandas",
+      "LangChain",
+      "LangGraph",
+      "MCP",
+      "LLM integration"
+    ],
+    "digital_forensics": [
+      "UFDR",
+      "AD1",
+      "E01",
+      "Cellebrite UFED",
+      "Cellebrite Reader",
+      "FTK Imager",
+      "Autopsy",
+      "Magnet AXIOM",
+      "Oxygen",
+      "ALEAPP"
+    ]
+  },
+  "engineering_highlights": {
+    "documented_performance_benchmark": "A previously recorded three-node OpenSearch benchmark indexed 1,024,000 documents at approximately 15,043 documents/second, with zero failed documents and zero HTTP 429 rejections. This is a historical test result, not a current production capacity guarantee.",
+    "testing": "Has worked with pytest, pytest-asyncio, HTTPX and FastAPI testing; a prior test run recorded 94 passed and 2 failed before subsequent fixes.",
+    "operations": "Experience debugging Docker deployments, worker queues, database connectivity, OpenSearch mappings, indexing throughput and API behavior."
+  },
+  "repositories": [
+    {
+      "name": "jishan-portfolio-ai",
+      "description": "",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai",
+      "language": "TypeScript",
+      "updated_at": "2026-12-22T10:23:42Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "portfolio",
+      "description": "This repository contains a clone of my personal portfolio website, showcasing my skills, projects, and professional experience in ui/ux developement. Built wit HTML, CSS, JavaScript this project demonstrates my proficiency in creating responsiveness.",
+      "url": "https://github.com/Jish019p/portfolio",
+      "language": "TypeScript",
+      "updated_at": "2026-12-14T11:00:28Z",
+      "topics": [],
+      "stars": 1
+    },
+    {
+      "name": "Bluei_artistry",
+      "description": "",
+      "url": "https://github.com/Jish019p/Bluei_artistry",
+      "language": "CSS",
+      "updated_at": "2026-05-12T19:39:51Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "sahoo-engineering",
+      "description": "",
+      "url": "https://github.com/Jish019p/sahoo-engineering",
+      "language": "TypeScript",
+      "updated_at": "2026-02-11T20:59:40Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "task",
+      "description": "",
+      "url": "https://github.com/Jish019p/task",
+      "language": "CSS",
+      "updated_at": "2026-01-25T09:13:34Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "Jish019p.github.io",
+      "description": "",
+      "url": "https://github.com/Jish019p/Jish019p.github.io",
+      "language": null,
+      "updated_at": "2026-01-08T23:01:55Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "aaradhyadharma",
+      "description": "its commercial website for buying fashion clothes and accessories.",
+      "url": "https://github.com/Jish019p/aaradhyadharma",
+      "language": "Python",
+      "updated_at": "2026-01-08T21:46:33Z",
+      "topics": [],
+      "stars": 1
+    },
+    {
+      "name": "employee-registration",
+      "description": "",
+      "url": "https://github.com/Jish019p/employee-registration",
+      "language": null,
+      "updated_at": "2025-12-14T06:03:34Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "minor-fitness",
+      "description": "",
+      "url": "https://github.com/Jish019p/minor-fitness",
+      "language": "JavaScript",
+      "updated_at": "2025-07-31T14:58:24Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "next.js",
+      "description": "",
+      "url": "https://github.com/Jish019p/next.js",
+      "language": "TypeScript",
+      "updated_at": "2025-04-28T06:55:37Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "JISHAN-PLAYGROUND",
+      "description": "",
+      "url": "https://github.com/Jish019p/JISHAN-PLAYGROUND",
+      "language": "JavaScript",
+      "updated_at": "2025-04-18T11:19:03Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "JISHAN-PLAY",
+      "description": "",
+      "url": "https://github.com/Jish019p/JISHAN-PLAY",
+      "language": "JavaScript",
+      "updated_at": "2025-04-18T10:50:19Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "skills-copilot-codespaces-vscode",
+      "description": "My clone repository",
+      "url": "https://github.com/Jish019p/skills-copilot-codespaces-vscode",
+      "language": null,
+      "updated_at": "2025-04-17T07:18:15Z",
+      "topics": [],
+      "stars": 0
+    },
+    {
+      "name": "landing-page---Eds",
+      "description": "",
+      "url": "https://github.com/Jish019p/landing-page---Eds",
+      "language": "HTML",
+      "updated_at": "2025-01-19T03:03:47Z",
+      "topics": [],
+      "stars": 0
+    }
+  ],
+  "recent_activity": [
+    {
+      "repo": "jishan-portfolio-ai",
+      "message": "Initial AI portfolio deployment",
+      "date": "2026-12-22T10:23:21Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/d816d0fec60bde70c392a4cd5247fec5f7accfc6"
+    },
+    {
+      "repo": "portfolio",
+      "message": "added new styles",
+      "date": "2026-12-14T10:58:19Z",
+      "url": "https://github.com/Jish019p/portfolio/commit/8b5ad200c3e778369afccf288a2ee03f1994e418"
+    },
+    {
+      "repo": "portfolio",
+      "message": "Updated UI",
+      "date": "2026-08-12T20:50:02Z",
+      "url": "https://github.com/Jish019p/portfolio/commit/32d75a1dead5013ad4cca00c6536a52fa3b1e8c5"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "ne",
+      "date": "2026-05-12T19:39:41Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/2b61c76dfb5bc69e8f3730a30f001c056e523cfa"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "mior changes",
+      "date": "2026-05-12T19:20:49Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/ecf1a24754676ed0c38b19716146f688c2e74f60"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "initial commit",
+      "date": "2026-05-12T18:36:33Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/2f730a6e173f4d32fabc56eccb4b0a21a49570ac"
+    },
+    {
+      "repo": "portfolio",
+      "message": "Fix animations: update fill-modes and remove conflicting index.css styles",
+      "date": "2026-02-18T05:46:28Z",
+      "url": "https://github.com/Jish019p/portfolio/commit/b0170e6865e733319053444b5489c4f8853606cc"
+    },
+    {
+      "repo": "sahoo-engineering",
+      "message": "Merge pull request #1 from Jish019p/Jishan",
+      "date": "2026-02-11T20:59:40Z",
+      "url": "https://github.com/Jish019p/sahoo-engineering/commit/efc12bab586a4f2a971a1a6b7686ff894c1bfb50"
+    },
+    {
+      "repo": "sahoo-engineering",
+      "message": "added Graphics",
+      "date": "2026-02-11T20:43:43Z",
+      "url": "https://github.com/Jish019p/sahoo-engineering/commit/a59233333ba6e252008eaca55cfe25ce84773453"
+    },
+    {
+      "repo": "sahoo-engineering",
+      "message": "Add god-level animations: Framer Motion for hero, AOS scroll animations, floating/pulse/glow effects, 3D transforms, shimmer effects, and gradient animations throughout",
+      "date": "2026-02-11T20:33:04Z",
+      "url": "https://github.com/Jish019p/sahoo-engineering/commit/c61f5d9153b53100782ea9718205308bd7d3da68"
+    },
+    {
+      "repo": "task",
+      "message": "color changed",
+      "date": "2026-01-25T09:13:30Z",
+      "url": "https://github.com/Jish019p/task/commit/b3323275d645d5e8df5f04b4ad43b52b55f61be2"
+    },
+    {
+      "repo": "task",
+      "message": "logo added",
+      "date": "2026-01-25T09:10:46Z",
+      "url": "https://github.com/Jish019p/task/commit/ac4c90655736be53096176d8f0059e30dc3383f6"
+    },
+    {
+      "repo": "task",
+      "message": "changed some css",
+      "date": "2026-01-25T09:03:36Z",
+      "url": "https://github.com/Jish019p/task/commit/92b1cfd14079cb5e55edc1edd4eb4a86d6373a73"
+    },
+    {
+      "repo": "Jish019p.github.io",
+      "message": "Added CNAME file for custom domain (jissu.me)",
+      "date": "2026-01-08T23:01:55Z",
+      "url": "https://github.com/Jish019p/Jish019p.github.io/commit/a9476d73590ee5d83727e1b19bf2b7f13948bbdf"
+    },
+    {
+      "repo": "Jish019p.github.io",
+      "message": "Initial commit",
+      "date": "2026-01-08T23:01:54Z",
+      "url": "https://github.com/Jish019p/Jish019p.github.io/commit/5abd1842ccd948efe368ac348b022baa96c574ec"
+    },
+    {
+      "repo": "aaradhyadharma",
+      "message": "Initial commit: E-commerce Django project",
+      "date": "2026-01-08T21:46:04Z",
+      "url": "https://github.com/Jish019p/aaradhyadharma/commit/e3b69763a00e0bf3feb8f9e1b2df2ac5eba7f12b"
+    },
+    {
+      "repo": "minor-fitness",
+      "message": "final commit",
+      "date": "2025-07-31T14:51:20Z",
+      "url": "https://github.com/Jish019p/minor-fitness/commit/1f8fdadc4830489759f08fcadd4fb3a04bb35d9f"
+    },
+    {
+      "repo": "next.js",
+      "message": "here",
+      "date": "2025-04-28T06:55:37Z",
+      "url": "https://github.com/Jish019p/next.js/commit/95feeea876747b9dcd0267194336748946db2e79"
+    },
+    {
+      "repo": "next.js",
+      "message": "final",
+      "date": "2025-04-28T06:22:32Z",
+      "url": "https://github.com/Jish019p/next.js/commit/db955992cfded5141556bd2ca819a767819a93b6"
+    },
+    {
+      "repo": "next.js",
+      "message": "fasfaf",
+      "date": "2025-04-28T06:21:45Z",
+      "url": "https://github.com/Jish019p/next.js/commit/6b8e2707fd29615408c36bc8652dde63816d820d"
+    },
+    {
+      "repo": "JISHAN-PLAYGROUND",
+      "message": "save vite",
+      "date": "2025-04-18T11:12:30Z",
+      "url": "https://github.com/Jish019p/JISHAN-PLAYGROUND/commit/617aa74db5a0eed8f7a536eb6ebe2eb34bb009e6"
+    },
+    {
+      "repo": "JISHAN-PLAY",
+      "message": "save useCallback",
+      "date": "2025-04-18T10:49:56Z",
+      "url": "https://github.com/Jish019p/JISHAN-PLAY/commit/4f64ca0c684b13d4009de0a43aaa20bac0f2a990"
+    },
+    {
+      "repo": "JISHAN-PLAY",
+      "message": "save Reducer Hook",
+      "date": "2025-04-18T05:29:36Z",
+      "url": "https://github.com/Jish019p/JISHAN-PLAY/commit/e6cae36bcfe9ff3d46c948f01fd125ca876200df"
+    },
+    {
+      "repo": "JISHAN-PLAY",
+      "message": "save Reducer Hook",
+      "date": "2025-04-18T05:25:51Z",
+      "url": "https://github.com/Jish019p/JISHAN-PLAY/commit/15fc042af9a3d52d11b967e94746d2b1b362e5ef"
+    },
+    {
+      "repo": "skills-copilot-codespaces-vscode",
+      "message": "Update to 1 in STEP and README.md",
+      "date": "2025-04-17T07:18:14Z",
+      "url": "https://github.com/Jish019p/skills-copilot-codespaces-vscode/commit/f2658d15b62eb15e2c451a6d02b21149152f8f64"
+    },
+    {
+      "repo": "skills-copilot-codespaces-vscode",
+      "message": "Initial commit",
+      "date": "2025-04-17T07:17:47Z",
+      "url": "https://github.com/Jish019p/skills-copilot-codespaces-vscode/commit/f84caf1fc41de6b11b009df52378a367a38eaa34"
+    },
+    {
+      "repo": "landing-page---Eds",
+      "message": "Update index.html",
+      "date": "2025-01-19T03:03:46Z",
+      "url": "https://github.com/Jish019p/landing-page---Eds/commit/2e159864ca6630c89b42be783335e0f51e8b724f"
+    },
+    {
+      "repo": "landing-page---Eds",
+      "message": "Update style.css",
+      "date": "2025-01-19T02:51:51Z",
+      "url": "https://github.com/Jish019p/landing-page---Eds/commit/7507b6a1f300138d38d1cd08b013db4c8041c958"
+    },
+    {
+      "repo": "landing-page---Eds",
+      "message": "Update index.html",
+      "date": "2025-01-19T02:51:14Z",
+      "url": "https://github.com/Jish019p/landing-page---Eds/commit/bc1b215c945233f54f6f1d4fa544205705f61897"
+    }
+  ],
+  "assistant_architecture": {
+    "frontend": "React and TypeScript portfolio chat interface.",
+    "inference": "WebLLM runs a pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model directly in the visitor's browser.",
+    "hardware": "Browser-side inference uses WebGPU on compatible devices.",
+    "knowledge_source": "portfolio-knowledge.json contains curated profile, project, skills and engineering information.",
+    "retrieval": "A lightweight lexical retrieval layer selects relevant knowledge documents for each question.",
+    "conversation": "Recent conversation messages are included to support follow-up questions.",
+    "hosting": "The portfolio is statically hosted on GitHub Pages. No dedicated backend server or paid LLM API is required for assistant inference.",
+    "model_training": "The pretrained model is integrated into the application; it was not trained from scratch by Jishan."
+  },
+  "data_scope": "Curated portfolio profile and engineering context plus public GitHub profile, public repositories and recent public commit activity.",
+  "interpretation_rule": "Public commits and repository timestamps show activity only. They do not prove that a feature is complete, tested, deployed or currently in progress. Prefer the dated portfolio facts and state uncertainty when current status is not observable.",
+  "answering_rules": [
+    "Answer questions about Jishan using this knowledge rather than claiming that only a GitHub profile and location are known.",
+    "For current-work questions, summarize the documented recent focus areas and clearly state that GitHub sync cannot independently establish live task status.",
+    "For qualification questions, include the B.Tech CS and IT degree, 2026 graduation, CGPA 7.9 and listed Coursera Django REST Framework certificate.",
+    "For AD1 and E01 questions, explain the ingestion, worker, parser and indexing work using the documented details.",
+    "Do not invent employer names, exact employment dates, salary, production users, deployments or unlisted achievements.",
+    "If a fact is not in this knowledge, say what is known and identify the missing detail rather than giving a generic no-information response."
+  ]
+}
