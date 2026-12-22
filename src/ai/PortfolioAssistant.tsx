@@ -44,7 +44,7 @@ const PUBLIC_PROFILE = {
   phone: '+91 6264697646',
   github: 'https://github.com/Jish019p',
   linkedin: 'https://linkedin.com/in/jishan-ansari-74363a280',
-  resume: 'https://raw.githubusercontent.com/Jish019p/portfolio/main/public/images/jishan%27s%20resume.pdf',
+  resume: '/Jishan-Ansari-Resume.pdf',
 };
 
 const fallbackKnowledge: Knowledge = {
