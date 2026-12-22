@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T18:02:42.982412+00:00",
+  "generated_at": "2026-12-22T18:05:25.616552+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-22T18:02:12Z",
+      "updated_at": "2026-12-22T18:05:06Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Update AI assistant resume download link",
-      "date": "2026-12-22T18:02:11Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/f712bb842a966ccf19436c73927251a20a418a98"
+      "message": "Add basic request limits to Gemini chat endpoint",
+      "date": "2026-12-22T18:05:06Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/771929b5db758c3b92e92d83015992de16b4f7e6"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Point portfolio resume link to current PDF",
-      "date": "2026-12-22T18:02:09Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/5d684c8ddd6b13a0a77f4fede7b99c62a0e1ab16"
+      "message": "Polish cloud chatbot device status and fallback",
+      "date": "2026-12-22T18:05:03Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/d6b169d5622fc499f6ce028855a7f9c854237a24"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Update portfolio resume",
-      "date": "2026-12-22T18:01:30Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/6110fe602f1361a2c8d3c55dca1ab109d5f42c2f"
+      "message": "Add mobile and no-GPU Gemini chatbot fallback",
+      "date": "2026-12-22T18:04:47Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/332cb8150cb9251e413d8e8dfd616b8b7f25f04c"
     },
     {
       "repo": "portfolio",
