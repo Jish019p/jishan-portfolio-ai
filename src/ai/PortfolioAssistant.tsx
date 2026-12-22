@@ -907,24 +907,27 @@ export default function PortfolioAssistant() {
           '@mlc-ai/web-llm'
         );
 
-        const engine = await CreateMLCEngine(MODEL_ID, {
-          // Keep the model's context explicit; prompt construction below
-          // reserves room for the completion and runtime overhead.
-          engineConfig: {
+        const engine = await CreateMLCEngine(
+          MODEL_ID,
+          {
+            initProgressCallback: (report: {
+              text?: string;
+              progress?: number;
+            }) => {
+              setProgress(
+                report.text ||
+                  `Loading model ${Math.round(
+                    (report.progress || 0) * 100
+                  )}%`
+              );
+            },
+          },
+          {
+            // Explicit KV-cache context size. Prompt construction below
+            // reserves room for completion tokens and runtime overhead.
             context_window_size: 4096,
-          },
-          initProgressCallback: (report: {
-            text?: string;
-            progress?: number;
-          }) => {
-            setProgress(
-              report.text ||
-                `Loading model ${Math.round(
-                  (report.progress || 0) * 100
-                )}%`
-            );
-          },
-        });
+          }
+        );
 
         engineRef.current = engine;
         setModelStatus('ready');
