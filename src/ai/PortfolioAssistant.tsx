@@ -824,6 +824,7 @@ export default function PortfolioAssistant() {
 
   const [progress, setProgress] = useState('');
   const [sending, setSending] = useState(false);
+  const [useCloudFallback, setUseCloudFallback] = useState(false);
 
   const engineRef = useRef<any>(null);
   const enginePromiseRef = useRef<Promise<any> | null>(null);
@@ -834,6 +835,16 @@ export default function PortfolioAssistant() {
     () => buildKnowledgeDocuments(knowledge),
     [knowledge]
   );
+
+  useEffect(() => {
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const supportsWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
+    setUseCloudFallback(isMobileDevice || !supportsWebGPU);
+    if (isMobileDevice || !supportsWebGPU) {
+      setModelStatus('unsupported');
+      setProgress('Using cloud AI for this device. No GPU or model download is required.');
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1058,10 +1069,7 @@ export default function PortfolioAssistant() {
         4
       );
 
-      // Even when retrieval finds no matching document,
-      // the LLM can answer general technical questions.
-      const engine = await loadModel();
-
+      // Build the same grounded prompt for both local and cloud inference.
       const systemPrompt = buildSystemPrompt(
         retrievedDocuments,
         knowledge
@@ -1073,15 +1081,48 @@ export default function PortfolioAssistant() {
         question
       );
 
-      const result = await engine.chat.completions.create({
-        messages: chatMessages,
-        temperature: 0.1,
-        max_tokens: MAX_OUTPUT_TOKENS,
-      });
+      let answer = '';
+      let shouldUseCloud = useCloudFallback;
 
-      const answer =
-        result.choices?.[0]?.message?.content?.trim() ||
-        'I could not generate an answer. Please try again.';
+      if (!shouldUseCloud) {
+        try {
+          const engine = await loadModel();
+          const result = await engine.chat.completions.create({
+            messages: chatMessages,
+            temperature: 0.1,
+            max_tokens: MAX_OUTPUT_TOKENS,
+          });
+          answer = result.choices?.[0]?.message?.content?.trim() || '';
+        } catch (localError) {
+          // GPU may be present but insufficient or unavailable at runtime.
+          shouldUseCloud = true;
+          setUseCloudFallback(true);
+          setModelStatus('unsupported');
+          setProgress('Local AI is unavailable. Switching to cloud AI…');
+        }
+      }
+
+      if (shouldUseCloud) {
+        setProgress('Generating a reply with cloud AI…');
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemPrompt,
+            messages: chatMessages.slice(1),
+          }),
+        });
+
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || 'Cloud AI request failed.');
+        }
+        answer = typeof payload.answer === 'string' ? payload.answer.trim() : '';
+        setModelStatus('ready');
+        setProgress('Cloud AI ready. Replies are generated securely on the server.');
+      }
+
+      if (!answer) answer = 'I could not generate an answer. Please try again.';
 
       setMessages((current) => [
         ...current,
@@ -1129,7 +1170,7 @@ export default function PortfolioAssistant() {
             <div>
               <strong>Jishan's AI Assistant</strong>
               <small>
-                WebLLM · Runs locally in your browser
+                {useCloudFallback ? 'Gemini · Cloud AI for mobile / unsupported devices' : 'WebLLM · Runs locally when GPU is available'}
               </small>
             </div>
 
@@ -1159,9 +1200,11 @@ export default function PortfolioAssistant() {
               }
             />
 
-            {modelStatus === 'ready'
-              ? 'AI ready'
-              : modelStatus === 'loading'
+            {useCloudFallback && modelStatus === 'ready'
+              ? 'Cloud AI ready'
+              : modelStatus === 'ready'
+                ? 'Local AI ready'
+                : modelStatus === 'loading'
                 ? 'Loading AI model'
                 : modelStatus === 'unsupported'
                   ? 'WebGPU unavailable'
@@ -1312,7 +1355,9 @@ export default function PortfolioAssistant() {
 
           <p className="portfolio-ai-footnote">
             Portfolio facts and links are directly available.
-            AI-generated answers use WebLLM and require WebGPU.
+            {useCloudFallback
+              ? ' This device uses Gemini cloud AI; no GPU or model download is needed.'
+              : ' Compatible devices use local WebLLM. If local inference fails, the assistant switches to Gemini cloud AI.'}
           </p>
         </section>
       )}
