@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T12:56:08.744188+00:00",
+  "generated_at": "2026-12-22T18:02:42.982412+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-22T12:55:30Z",
+      "updated_at": "2026-12-22T18:02:12Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Prevent chat requests during cache reset",
-      "date": "2026-12-22T12:55:30Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/3da6becdadf6cde01db9a32a4c264fc29ebf5275"
+      "message": "Update AI assistant resume download link",
+      "date": "2026-12-22T18:02:11Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/f712bb842a966ccf19436c73927251a20a418a98"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Style AI cache reset control",
-      "date": "2026-12-22T12:55:18Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/0928d269c2de1391d58c6796b5bc903a804b64b0"
+      "message": "Point portfolio resume link to current PDF",
+      "date": "2026-12-22T18:02:09Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/5d684c8ddd6b13a0a77f4fede7b99c62a0e1ab16"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Add working resume link to portfolio hero",
-      "date": "2026-12-22T12:55:12Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/c8d1330df497fc954c19a277d765a05b0c4f36cd"
+      "message": "Update portfolio resume",
+      "date": "2026-12-22T18:01:30Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/6110fe602f1361a2c8d3c55dca1ab109d5f42c2f"
     },
     {
       "repo": "portfolio",
