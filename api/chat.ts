@@ -1,9 +1,27 @@
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
+// Best-effort per-instance abuse protection for the public serverless endpoint.
+const requestWindows = new Map<string, { count: number; startedAt: number }>();
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  const forwardedFor = req.headers['x-forwarded-for'];
+  const clientIp = (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0] : 'unknown').trim();
+  const now = Date.now();
+  const currentWindow = requestWindows.get(clientIp);
+  if (currentWindow && now - currentWindow.startedAt < RATE_LIMIT_WINDOW_MS && currentWindow.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return res.status(429).json({ error: 'Too many messages. Please wait a few minutes and try again.' });
+  }
+  if (!currentWindow || now - currentWindow.startedAt >= RATE_LIMIT_WINDOW_MS) {
+    requestWindows.set(clientIp, { count: 1, startedAt: now });
+  } else {
+    currentWindow.count += 1;
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -15,7 +33,8 @@ export default async function handler(req: any, res: any) {
   const systemPrompt = typeof body.systemPrompt === 'string' ? body.systemPrompt : '';
   const messages = Array.isArray(body.messages) ? body.messages as ChatMessage[] : [];
 
-  if (!systemPrompt || systemPrompt.length > 14000 || messages.length === 0 || messages.length > 8) {
+  const totalMessageChars = messages.reduce((total: number, message: any) => total + (typeof message?.content === 'string' ? message.content.length : 0), 0);
+  if (!systemPrompt || systemPrompt.length > 14000 || messages.length === 0 || messages.length > 8 || totalMessageChars > 12000) {
     return res.status(400).json({ error: 'Invalid chat request.' });
   }
 
