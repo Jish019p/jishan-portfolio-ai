@@ -286,3 +286,33 @@
   background: #26372a;
   border-color: #c6fa58;
 }
+
+
+.portfolio-ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portfolio-ai-header .portfolio-ai-reset {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #465648;
+  border-radius: 9px;
+  color: #c6fa58;
+  background: #18231b;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.portfolio-ai-header .portfolio-ai-reset:hover:not(:disabled) {
+  background: #26372a;
+  border-color: #c6fa58;
+}
+
+.portfolio-ai-header .portfolio-ai-reset:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
