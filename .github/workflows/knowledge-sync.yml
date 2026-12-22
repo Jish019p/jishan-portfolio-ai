@@ -1,0 +1,47 @@
+name: Scheduled Portfolio Knowledge Sync
+
+on:
+  schedule:
+    # Every six hours (UTC): 00:00, 06:00, 12:00, 18:00
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-knowledge-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a knowledge update proposal
+        env:
+          KNOWLEDGE_ADMIN_TOKEN: ${{ secrets.KNOWLEDGE_ADMIN_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${KNOWLEDGE_ADMIN_TOKEN:-}" ]; then
+            echo "::error::Add KNOWLEDGE_ADMIN_TOKEN under GitHub repository Actions secrets."
+            exit 1
+          fi
+
+          response_file="$(mktemp)"
+          status="$(curl --silent --show-error \
+            --output "$response_file" \
+            --write-out "%{http_code}" \
+            --request POST \
+            --url "https://jish019p.vercel.app/api/knowledge-sync" \
+            --header "Authorization: Bearer ${KNOWLEDGE_ADMIN_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data '{"sourceType":"github","repository":"Jish019p/jishan-portfolio-ai"}')"
+
+          cat "$response_file"
+          rm -f "$response_file"
+
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Knowledge sync returned HTTP $status"
+            exit 1
+          fi
