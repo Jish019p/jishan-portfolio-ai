@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T06:32:55.925681+00:00",
+  "generated_at": "2026-12-23T09:37:18.970412+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-23T06:12:42Z",
+      "updated_at": "2026-12-23T09:37:07Z",
       "topics": [],
       "stars": 0
     },
@@ -228,7 +228,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/Bluei_artistry",
       "language": "CSS",
-      "updated_at": "2026-05-12T19:39:51Z",
+      "updated_at": "2026-12-23T09:09:49Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,39 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
+      "message": "Merge pull request #3 from Jish019p/vercel/install-and-configure-vercel-w-9nb769",
+      "date": "2026-12-23T09:36:59Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/f995eb566a61a136a5140645fb2a549289337e88"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
+      "message": "Install and configure Vercel Web Analytics",
+      "date": "2026-12-23T09:32:25Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/802578bfe3209d4a91a91a4934f3a24679d31099"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "Polish the complete mobile experience",
+      "date": "2026-12-23T09:09:49Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/353c7e93cf704211e649ce413c9881dc3e362551"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "Refine mobile hero mascot alignment",
+      "date": "2026-12-23T09:06:52Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/9695721728264f0ac7f07e617195e21d1d921120"
+    },
+    {
+      "repo": "Bluei_artistry",
+      "message": "Improve mobile responsiveness across public and admin pages",
+      "date": "2026-12-23T08:58:13Z",
+      "url": "https://github.com/Jish019p/Bluei_artistry/commit/3cf3b5c87dbf60c8b6842fefa39f88e5ad3e69e8"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
       "message": "Merge pull request #2 from Jish019p/knowledge/proposal-1797984244448",
       "date": "2026-12-23T06:10:59Z",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/68e0f839c4766d9c9fa2f7044a2a2474b6559dc0"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Propose portfolio knowledge update from GitHub repository Jish019p/jishan-portfolio-ai",
-      "date": "2026-12-23T00:04:05Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/3e831f7d5dd819ca1281e3249e3e4bccddcf616c"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Reuse pending knowledge proposal during scheduled sync",
-      "date": "2026-12-22T18:56:45Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/ecfe16d2ebfe997c8812828b33fb45eaa8f1ee1a"
     },
     {
       "repo": "portfolio",
@@ -362,24 +380,6 @@
       "message": "Updated UI",
       "date": "2026-08-12T20:50:02Z",
       "url": "https://github.com/Jish019p/portfolio/commit/32d75a1dead5013ad4cca00c6536a52fa3b1e8c5"
-    },
-    {
-      "repo": "Bluei_artistry",
-      "message": "ne",
-      "date": "2026-05-12T19:39:41Z",
-      "url": "https://github.com/Jish019p/Bluei_artistry/commit/2b61c76dfb5bc69e8f3730a30f001c056e523cfa"
-    },
-    {
-      "repo": "Bluei_artistry",
-      "message": "mior changes",
-      "date": "2026-05-12T19:20:49Z",
-      "url": "https://github.com/Jish019p/Bluei_artistry/commit/ecf1a24754676ed0c38b19716146f688c2e74f60"
-    },
-    {
-      "repo": "Bluei_artistry",
-      "message": "initial commit",
-      "date": "2026-05-12T18:36:33Z",
-      "url": "https://github.com/Jish019p/Bluei_artistry/commit/2f730a6e173f4d32fabc56eccb4b0a21a49570ac"
     },
     {
       "repo": "portfolio",
