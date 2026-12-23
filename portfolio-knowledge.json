@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T00:40:48.351722+00:00",
+  "generated_at": "2026-12-23T06:32:55.925681+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-23T00:04:06Z",
+      "updated_at": "2026-12-23T06:12:42Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
+      "message": "Merge pull request #2 from Jish019p/knowledge/proposal-1797984244448",
+      "date": "2026-12-23T06:10:59Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/68e0f839c4766d9c9fa2f7044a2a2474b6559dc0"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
+      "message": "Propose portfolio knowledge update from GitHub repository Jish019p/jishan-portfolio-ai",
+      "date": "2026-12-23T00:04:05Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/3e831f7d5dd819ca1281e3249e3e4bccddcf616c"
+    },
+    {
+      "repo": "jishan-portfolio-ai",
       "message": "Reuse pending knowledge proposal during scheduled sync",
       "date": "2026-12-22T18:56:45Z",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/ecfe16d2ebfe997c8812828b33fb45eaa8f1ee1a"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Schedule portfolio knowledge sync every six hours",
-      "date": "2026-12-22T18:56:36Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/1dcde47b49fdbce899292eb7217bf0e18a469964"
-    },
-    {
-      "repo": "jishan-portfolio-ai",
-      "message": "Avoid duplicate knowledge PRs on scheduled sync",
-      "date": "2026-12-22T18:56:29Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/15dbb756b6b7c047ebe9662180b8b4aa4d6ed0a5"
     },
     {
       "repo": "portfolio",
