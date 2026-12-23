@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T18:29:08.007809+00:00",
+  "generated_at": "2026-12-23T00:40:48.351722+00:00",
   "profile": {
     "name": "JISHAN ANSARI",
     "github": "https://github.com/Jish019p",
@@ -210,7 +210,7 @@
       "description": "",
       "url": "https://github.com/Jish019p/jishan-portfolio-ai",
       "language": "TypeScript",
-      "updated_at": "2026-12-22T18:28:49Z",
+      "updated_at": "2026-12-23T00:04:06Z",
       "topics": [],
       "stars": 0
     },
@@ -335,21 +335,21 @@
   "recent_activity": [
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Style chatbot response language selector",
-      "date": "2026-12-22T18:28:49Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/beca13e7a4f27f9a096ed99c5b748a592a563200"
+      "message": "Reuse pending knowledge proposal during scheduled sync",
+      "date": "2026-12-22T18:56:45Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/ecfe16d2ebfe997c8812828b33fb45eaa8f1ee1a"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Add English and Hindi chatbot response language switch",
-      "date": "2026-12-22T18:28:44Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/4ceccb3c44cfd876cb67e730afffa9fe7eb12c70"
+      "message": "Schedule portfolio knowledge sync every six hours",
+      "date": "2026-12-22T18:56:36Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/1dcde47b49fdbce899292eb7217bf0e18a469964"
     },
     {
       "repo": "jishan-portfolio-ai",
-      "message": "Add basic request limits to Gemini chat endpoint",
-      "date": "2026-12-22T18:05:06Z",
-      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/771929b5db758c3b92e92d83015992de16b4f7e6"
+      "message": "Avoid duplicate knowledge PRs on scheduled sync",
+      "date": "2026-12-22T18:56:29Z",
+      "url": "https://github.com/Jish019p/jishan-portfolio-ai/commit/15dbb756b6b7c047ebe9662180b8b4aa4d6ed0a5"
     },
     {
       "repo": "portfolio",
