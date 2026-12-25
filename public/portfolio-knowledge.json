@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-25T12:50:00.000Z",
+  "generated_at": "2026-12-25T12:49:00.000Z",
   "profile": {
     "name": "Jishan Ansari",
     "github": "https://github.com/Jish019p",
@@ -264,9 +264,9 @@
     "frontend": "React and TypeScript portfolio chat interface.",
     "inference": "WebLLM runs a pretrained Llama-3.2-1B-Instruct-q4f16_1-MLC model directly in the visitor's browser.",
     "hardware": "Browser-side inference uses WebGPU on compatible devices.",
-    "knowledge_source": "portfolio-knowledge.json contains curated profile, project, skills and engineering information.",
+    "knowledge_source": "public/portfolio-knowledge.json is the single curated source for profile, project, skills and engineering-contribution data shared by the browser-based WebLLM assistant and the Gemini cloud assistant.",
     "retrieval": "A lightweight lexical retrieval layer selects up to six relevant knowledge documents for each question. Retrieval is supplementary and does not replace the complete knowledge source.",
-    "knowledge_access": "The complete portfolio-knowledge.json is included in the system prompt. Relevant retrieved documents are also included as supplementary context.",
+    "knowledge_access": "The frontend loads the complete portfolio-knowledge.json and includes it in the shared assistant system prompt. That same prompt is used for local WebLLM inference and sent to the Gemini API for cloud inference, so knowledge updates in this file are available to both paths after the updated frontend is deployed.",
     "conversation": "Recent conversation messages are included to support follow-up questions.",
     "hosting": "The portfolio frontend is deployed as a static Vite application on Vercel. The assistant runs inference in the visitor's browser using WebLLM and WebGPU; no dedicated LLM backend is required for local inference.",
     "direct_actions": "Resume, email and GitHub actions are handled as direct links and do not require WebGPU or model initialization.",
