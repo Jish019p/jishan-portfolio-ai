@@ -377,6 +377,16 @@ function buildKnowledgeDocuments(
     knowledge.recent_activity
   );
 
+  // Dated project contributions are shared evidence for both WebLLM and Gemini.
+  (knowledge.project_contributions || []).forEach(
+    (contribution, index) => {
+      addDocument(
+        `Project contribution ${index + 1}: ${contribution.project || 'Unnamed project'}`,
+        contribution
+      );
+    }
+  );
+
   return documents;
 }
 
