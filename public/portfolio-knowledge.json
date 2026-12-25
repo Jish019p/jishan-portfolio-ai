@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-25T12:49:00.000Z",
+  "generated_at": "2026-12-25T12:50:00.000Z",
   "profile": {
     "name": "Jishan Ansari",
     "github": "https://github.com/Jish019p",
@@ -287,6 +287,25 @@
     "Do not invent school boards, school years, phone numbers, employers or unlisted personal details."
   ],
   "project_contributions": [
+    {
+      "category": "project_contribution",
+      "project": "Digital Forensics Platform",
+      "period": "2026-12-24",
+      "contributions": [
+        "Worked on initial AFF4 forensic reader development and integration.",
+        "Set up the Python 3.11.9 environment for AFF4 integration testing.",
+        "Investigated evidence retrieval issues involving missing WhatsApp video files and frontend/backend inconsistencies.",
+        "Investigated missing file paths and HTTP 404 responses across forensic servers."
+      ],
+      "focus_areas": [
+        "Python backend development",
+        "Digital forensics",
+        "AFF4 evidence integration",
+        "Forensic file retrieval",
+        "Backend debugging"
+      ],
+      "status": "Implementation and debugging work documented; completion and performance metrics not independently verified."
+    },
     {
       "category": "technical_contribution",
       "project": "AFF4 Forensic Integration",
